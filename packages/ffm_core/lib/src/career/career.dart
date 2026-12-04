@@ -12,12 +12,15 @@ import '../model/player.dart';
 import '../model/position.dart';
 import '../model/world.dart';
 import '../team/formation.dart';
+import '../save/codec.dart';
 import '../team/lineup.dart';
 import 'club_development.dart';
 import 'finance.dart';
 import 'player_growth.dart';
 import 'season_end.dart';
 import 'transfers.dart';
+
+part 'career_save.dart';
 
 class TeamSelection {
   TeamSelection(
@@ -127,6 +130,12 @@ class Career {
     _startSeason(rankings: DomesticRankings.estimate(world, random), holders: const {});
   }
 
+  Career._restored({required this.world, required String userClubId, required this.random}) : _userClubId = userClubId;
+
+  factory Career.restore(Map<String, dynamic> json, {Random? random}) => _restoreCareer(json, random ?? Random());
+
+  Map<String, dynamic> toSave() => _careerToJson(this);
+
   static const firstLeagueWeek = 5;
   static const lastLeagueWeek = 46;
   static const lastWeek = EuropeanSeason.lastWeek;
@@ -137,7 +146,7 @@ class Career {
   final Injuries injuries = Injuries();
   final Map<String, LeagueSeason> leagues = {};
   final Map<String, List<int>> leagueWeeks = {};
-  late final Coefficients coefficients;
+  late Coefficients coefficients;
   late EuropeanSeason europe;
   late TeamSelection selection;
   late Finances finances;
@@ -159,6 +168,12 @@ class Career {
   int _prizeMoneyPaid = 0;
   Map<String, List<String>> _nextRankings = const {};
   Map<CompetitionType, String?> _holders = const {};
+  int _europeSeed = 0;
+  Map<String, List<String>> _seasonRankings = const {};
+  Map<CompetitionType, String?> _seasonHolders = const {};
+  Map<String, dynamic> _coefficientsAtStart = const {};
+  List<MatchResult> _europeLog = [];
+  int _europeCursor = 0;
 
   String get userClubId => _userClubId;
 
@@ -189,16 +204,13 @@ class Career {
         for (var r = 0; r < rounds; r++) firstLeagueWeek + r * (lastLeagueWeek - firstLeagueWeek + 1) ~/ rounds
       ];
     }
-    europe = EuropeanSeason(
-      world: world,
-      coefficients: coefficients,
-      domesticRankings: rankings,
-      random: random,
-      holders: holders,
-      injuries: injuries,
-      play: _play,
-      lineupFor: _lineupFor,
-    );
+    _europeSeed = random.nextInt(0x7fffffff);
+    _seasonRankings = rankings;
+    _seasonHolders = holders;
+    _coefficientsAtStart = jsonCopy(coefficients.toJson());
+    _europeLog = [];
+    _europeCursor = 0;
+    europe = _createEurope();
     week = 1;
     _europeDone = false;
     _pending = null;
@@ -215,6 +227,31 @@ class Career {
     selection = _automaticSelection(world.squad(userClubId));
     _setExpectation();
     phase = CareerPhase.season;
+  }
+
+  EuropeanSeason _createEurope() => EuropeanSeason(
+        world: world,
+        coefficients: coefficients,
+        domesticRankings: _seasonRankings,
+        random: Random(_europeSeed),
+        holders: _seasonHolders,
+        injuries: injuries,
+        play: _europePlay,
+        lineupFor: _lineupFor,
+      );
+
+  MatchResult _europePlay(MatchRequest request) {
+    if (_europeCursor < _europeLog.length) {
+      final logged = _europeLog[_europeCursor++];
+      if (logged.homeClubId != request.homeClubId || logged.awayClubId != request.awayClubId) {
+        throw StateError('Saved European results do not match the draw');
+      }
+      return logged;
+    }
+    final result = _play(request);
+    _europeLog.add(result);
+    _europeCursor++;
+    return result;
   }
 
   void _setExpectation() {
@@ -476,6 +513,7 @@ class Career {
   }
 
   Lineup? _lineupFor(Club club) {
+    if (_europeCursor < _europeLog.length) return Lineup(formation: Formation.f442, starters: [], bench: []);
     if (club.id != userClubId) return null;
     final result = _userResult;
     if (result == null) return null;

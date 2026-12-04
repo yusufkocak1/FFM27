@@ -8,6 +8,16 @@ class Injuries {
 
   void clear() => _weeks.clear();
 
+  Map<String, int> toJson() => {for (final e in _weeks.entries) e.key.id: e.value};
+
+  void load(Map<String, dynamic> json, Player? Function(String id) resolve) {
+    _weeks.clear();
+    for (final e in json.entries) {
+      final player = resolve(e.key);
+      if (player != null) _weeks[player] = e.value as int;
+    }
+  }
+
   bool isInjured(Player player) => _weeks.containsKey(player);
 
   int? weeksLeft(Player player) => _weeks[player];
@@ -76,6 +86,24 @@ class Suspensions {
   }
 
   void clearYellowCards() => _yellowCards.clear();
+
+  Map<String, dynamic> toJson() => {
+        'bans': {for (final e in _bans.entries) e.key.id: e.value},
+        'yellow': {for (final e in _yellowCards.entries) e.key.id: e.value},
+      };
+
+  void load(Map<String, dynamic> json, Player? Function(String id) resolve) {
+    _bans.clear();
+    _yellowCards.clear();
+    for (final e in (json['bans'] as Map).entries) {
+      final player = resolve(e.key as String);
+      if (player != null) _bans[player] = e.value as int;
+    }
+    for (final e in (json['yellow'] as Map).entries) {
+      final player = resolve(e.key as String);
+      if (player != null) _yellowCards[player] = e.value as int;
+    }
+  }
 }
 
 class Availability {

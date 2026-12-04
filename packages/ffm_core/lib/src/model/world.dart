@@ -30,6 +30,15 @@ class World {
         },
       );
 
+  Map<String, dynamic> toJson() => {
+        'season': season,
+        'seasonStart': seasonStart.toIso8601String().substring(0, 10),
+        'positionWeights': weights.toJson(),
+        'leagues': [for (final l in leagues.values) l.toJson()],
+        'clubs': [for (final c in clubs.values) c.toJson()],
+        'players': [for (final p in players.values) p.toJson()],
+      };
+
   factory World.parse(String source) => World.fromJson(jsonDecode(source) as Map<String, dynamic>);
 
   static const freeAgentsId = 'free';

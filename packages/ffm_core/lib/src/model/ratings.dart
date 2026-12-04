@@ -14,6 +14,8 @@ class PositionWeights {
 
   static const double unfamiliarPenalty = 0.85;
 
+  Map<String, dynamic> toJson() => {for (final e in _weights.entries) e.key.code: e.value};
+
   final Map<Position, Map<String, double>> _weights;
   final Map<Position, double> _totals;
 

@@ -27,6 +27,16 @@ class League {
   final List<String> clubIds;
   final bool pool;
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'country': country,
+        'tier': tier,
+        'playable': playable,
+        'clubIds': clubIds,
+        if (pool) 'pool': true,
+      };
+
   @override
   String toString() => name;
 }

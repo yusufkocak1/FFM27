@@ -32,6 +32,34 @@ class Coefficients {
     );
   }
 
+  factory Coefficients.fromJson(Map<String, dynamic> json) {
+    List<double> doubles(Object? list) => [for (final v in list as List) (v as num).toDouble()];
+    final coefficients = Coefficients(
+      associations: {for (final e in (json['associations'] as Map).entries) e.key as String: doubles(e.value)},
+      clubs: {for (final e in (json['clubs'] as Map).entries) e.key as String: doubles(e.value)},
+      clubCountry: Map<String, String>.from(json['clubCountry'] as Map),
+    );
+    coefficients.lastSeasonAssociation = {
+      for (final e in (json['lastSeasonAssociation'] as Map).entries) e.key as String: (e.value as num).toDouble(),
+    };
+    for (final e in (json['seasonPoints'] as Map? ?? const {}).entries) {
+      coefficients._seasonClubPoints[e.key as String] = (e.value as num).toDouble();
+    }
+    for (final e in (json['seasonEntrants'] as Map? ?? const {}).entries) {
+      coefficients._seasonEntrants[e.key as String] = Set<String>.from(e.value as List);
+    }
+    return coefficients;
+  }
+
+  Map<String, dynamic> toJson() => {
+        'associations': _associations,
+        'clubs': _clubs,
+        'clubCountry': clubCountry,
+        'lastSeasonAssociation': lastSeasonAssociation,
+        'seasonPoints': _seasonClubPoints,
+        'seasonEntrants': {for (final e in _seasonEntrants.entries) e.key: e.value.toList()},
+      };
+
   static const seasons = 5;
 
   final Map<String, List<double>> _associations;

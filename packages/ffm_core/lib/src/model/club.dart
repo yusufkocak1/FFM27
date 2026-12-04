@@ -6,6 +6,8 @@ class Manager {
 
   final String name;
   final String? nationality;
+
+  Map<String, dynamic> toJson() => {'name': name, if (nationality != null) 'nationality': nationality};
 }
 
 class Club {
@@ -48,6 +50,20 @@ class Club {
   final int? capacity;
   final String? city;
   Manager? manager;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'leagueId': leagueId,
+        'country': country,
+        'reputation': reputation,
+        'facilities': facilities,
+        'staff': staff,
+        if (stadium != null) 'stadium': stadium,
+        if (capacity != null) 'capacity': capacity,
+        if (city != null) 'city': city,
+        if (manager != null) 'manager': manager!.toJson(),
+      };
 
   @override
   String toString() => name;

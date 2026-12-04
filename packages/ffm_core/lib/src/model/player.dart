@@ -46,6 +46,24 @@ class Player {
   final Map<String, int> attributes;
   final bool youth;
 
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'birthDate': _date(birthDate),
+        if (nationality != null) 'nationality': nationality,
+        'clubId': clubId,
+        'positions': [for (final p in positions) p.code],
+        'foot': foot == Foot.left ? 'l' : 'r',
+        'value': value,
+        'wage': wage,
+        'contractUntil': _date(contractUntil),
+        'attributes': attributes,
+        if (youth) 'youth': true,
+      };
+
+  static String _date(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
   Position get primaryPosition => positions.first;
 
   bool get isGoalkeeper => primaryPosition.isGoalkeeper;

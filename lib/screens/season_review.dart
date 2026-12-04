@@ -153,7 +153,7 @@ class SeasonReview extends StatelessWidget {
             onPressed: controller.startNextSeason,
           )
         else
-          OutlinedButton(onPressed: controller.quitCareer, child: const Text('Kariyeri bitir')),
+          OutlinedButton(onPressed: controller.quitCareer, child: const Text('Ana menüye dön')),
         const SizedBox(height: 14),
         if (summary.leftOnFree.isNotEmpty)
           SectionCard(

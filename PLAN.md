@@ -6,7 +6,7 @@ Basit, hızlı oynanan bir futbol menajerlik oyunu. Kişisel kullanım, reklams�
 - **Android** (APK ile doğrudan kurulum)
 - **Flutter / Dart**
 - Başlangıç verisi: uygulamaya gömülü JSON
-- Kayıtlı oyun: SQLite (sqflite) veya Hive
+- Kayıtlı oyun: tüm dünya + kariyer durumu gzip'li JSON olarak uygulama klasöründe (otomatik kayıt + 3 slot)
 - Veri hazırlama: Python scripti (repo içinde `tools/`)
 
 ## Lig yapısı
@@ -118,5 +118,15 @@ Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk ya
 3. **Avrupa kupaları**: Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi; eleme turu, kura, lig aşaması, eleme ağacı, katsayılar ✅
 4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir ✅
 5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı ✅
-6. **Kayıt / yükleme ve cila**: Türkiye Kupası, istatistik ekranları
+6. **Kayıt / yükleme ve cila**: kayıt/yükleme ✅ (her maç ve sezon adımından sonra otomatik kayıt, 3 elle kayıt slotu, "Devam et"); kalanlar aşağıdaki listede
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak
+
+## Yapılacaklar
+- **Taktik tahtası**: kadro sekmesinde saha üzerinde diziliş; oyuncu değişikliği ve yer değiştirme sürükle-bırak ile. Aynı tahta maç sırasında da açılır (oyuncu değişikliği, diziliş ve taktik değişimi sürükle-bırak ile).
+- **Kadro kuralları**: lig bazında yabancı oyuncu sınırı (kadroda ve sahada), yaş kuralları (ör. kadroda yerli genç / U21 zorunluluğu), kural ihlalinde kadro/maç uyarısı ve AI kulüplerin de kurala uyması.
+- **Kural lobiciliği**: menajer federasyona kural değişikliği önerisi sunabilir (ör. yabancı sınırını artır/azalt); itibar, başarı ve diğer kulüplerin desteğine göre sezon sonunda oylanır, kabul edilirse sonraki sezondan geçerli olur.
+- Türkiye Kupası.
+- Sezon başında ilk haftaların tek tuşla geçmesi yerine "haftayı ilerlet" düğmesi.
+- APK'nın sabit anahtarla imzalanması (güncellemede eski sürümün üstüne kurulabilsin).
+- Büyük kulüplerin aşırı zenginleşmesini dengeleme.
+- İstatistik ekranlarının genişletilmesi.

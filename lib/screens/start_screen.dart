@@ -3,9 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_scope.dart';
+import '../game/storage/save_store.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stars.dart';
+import '../widgets/club_badge.dart';
 import '../widgets/theme_toggle.dart';
+import 'saves_screen.dart';
 
 const favouriteClubId = 'fenerbahce';
 
@@ -49,6 +52,7 @@ class _StartScreenState extends State<StartScreen> {
             const Headline(dark: 'Takımını seç,', accent: 'efsaneni yaz'),
             const SizedBox(height: 6),
             Text('Sezon ${world.season} · ${world.clubs.length} kulüp', style: theme.textTheme.bodyLarge),
+            if (controller.saves.isNotEmpty) ...[const SizedBox(height: 18), _ContinueCard(saves: controller.saves)],
             if (favourite != null) ...[
               const SizedBox(height: 18),
               _FavouriteCard(club: favourite, onStart: () => _confirm(context, favourite)),
@@ -176,6 +180,65 @@ class _FavouriteCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({required this.saves});
+
+  final Map<SaveSlot, SaveInfo> saves;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = GameScope.of(context);
+    final latest = saves.values.reduce((a, b) => a.savedAt.isAfter(b.savedAt) ? a : b);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                ClubBadge(name: latest.clubName, size: 46),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(latest.clubName, style: theme.textTheme.titleMedium),
+                      Text('${latest.slot.displayName} · ${latest.description}', style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Devam et'),
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final failure = await controller.loadGame(latest.slot);
+                      if (failure != null) messenger.showSnackBar(SnackBar(content: Text(failure)));
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                OutlinedButton(
+                  onPressed: () => SavesScreen.open(context, saving: false),
+                  child: const Text('Kayıtlı oyunlar'),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

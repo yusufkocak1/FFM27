@@ -54,6 +54,27 @@ class LeagueSeason {
         fixtures = FixtureGenerator.doubleRoundRobin(league.clubIds, random),
         table = LeagueTable(league.clubIds);
 
+  LeagueSeason.restore({
+    required this.world,
+    required this.league,
+    required this.availability,
+    required Random random,
+    required List<String> clubIds,
+    required this.fixtures,
+    required List<MatchResult> results,
+    required int nextRound,
+    required Map<Player, PlayerSeasonStats> stats,
+  })  : _random = random,
+        _lineups = LineupCache(LineupPicker(world.weights)),
+        table = LeagueTable(clubIds),
+        _nextRound = nextRound {
+    for (final result in results) {
+      table.record(result);
+      this.results.add(result);
+    }
+    playerStats.addAll(stats);
+  }
+
   final World world;
   final League league;
   final Availability availability;

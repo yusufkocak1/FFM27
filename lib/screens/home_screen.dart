@@ -7,6 +7,7 @@ import '../widgets/theme_toggle.dart';
 import 'club_tab.dart';
 import 'league_tab.dart';
 import 'overview_tab.dart';
+import 'saves_screen.dart';
 import 'squad_tab.dart';
 import 'transfer_tab.dart';
 
@@ -51,9 +52,29 @@ class _HomeScreenState extends State<HomeScreen> {
             ThemeToggle(controller: controller),
             PopupMenuButton<String>(
               onSelected: (value) async {
-                if (value == 'quit' && await _confirmQuit(context)) controller.quitCareer();
+                switch (value) {
+                  case 'save':
+                    await SavesScreen.open(context, saving: true);
+                  case 'load':
+                    await SavesScreen.open(context, saving: false);
+                  case 'quit':
+                    if (await _confirmQuit(context)) await controller.quitCareer();
+                }
               },
-              itemBuilder: (_) => const [PopupMenuItem(value: 'quit', child: Text('Kariyeri bitir'))],
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'save',
+                  child: ListTile(leading: Icon(Icons.save_outlined), title: Text('Kaydet')),
+                ),
+                PopupMenuItem(
+                  value: 'load',
+                  child: ListTile(leading: Icon(Icons.folder_open_outlined), title: Text('Kayıt yükle')),
+                ),
+                PopupMenuItem(
+                  value: 'quit',
+                  child: ListTile(leading: Icon(Icons.logout), title: Text('Ana menüye dön')),
+                ),
+              ],
             ),
           ],
         ),
@@ -103,11 +124,13 @@ class _HomeScreenState extends State<HomeScreen> {
       await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Kariyeri bitir'),
-          content: const Text('Bu kariyer silinip takım seçimine dönülecek. Emin misin?'),
+          title: const Text('Ana menüye dön'),
+          content: const Text(
+            'Oyun otomatik kaydedilip ana menüye dönülecek. Devam etmek için "Devam et"e dokunabilirsin.',
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Bitir')),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Dön')),
           ],
         ),
       ) ??
