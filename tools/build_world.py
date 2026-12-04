@@ -74,29 +74,39 @@ class World:
                 club_pages = wiki.fetch_pages("en", club_titles, cache, f"{league_id}_clubs")
                 rows = [{"team": t, "title": t, "manager": wiki.infobox_manager(club_pages[t]["wikitext"])} for t in club_titles if t in club_pages]
             self.wiki_managers[league_id] = [r for r in rows if r["manager"]]
-        pool_pages = wiki.fetch_pages("en", list(config.OTHER_CLUBS_WIKI.values()), cache, "other_clubs")
+        pool_pages = wiki.fetch_pages("en", list(config.OTHER_CLUBS_WIKI.values()), cache, "other_clubs_v2")
         rows = [
             {"team": ea_name, "title": title, "manager": wiki.infobox_manager(pool_pages[title]["wikitext"])}
             for ea_name, title in config.OTHER_CLUBS_WIKI.items() if title in pool_pages
         ]
-        pool_league_pages = wiki.fetch_pages("en", [page for _, _, page in config.POOL_COUNTRIES.values()], cache, "pool_leagues")
-        for _, _, page in config.POOL_COUNTRIES.values():
-            if page in pool_league_pages:
-                rows.extend(wiki.personnel(pool_league_pages[page]["wikitext"]))
         self.wiki_managers["other"] = [r for r in rows if r["manager"]]
+        sim_titles = [l["wikiPage"] for l in config.SIMULATED_LEAGUES if l.get("wikiPage")]
+        sim_pages = wiki.fetch_pages("en", sim_titles, cache, "simulated_league_seasons")
+        missing = [t for t in sim_titles if t not in sim_pages]
+        if missing:
+            self.report["missingWikiLeaguePages"] = missing
+        for league in config.SIMULATED_LEAGUES:
+            page = sim_pages.get(league.get("wikiPage"))
+            if not page:
+                continue
+            rows = wiki.personnel(page["wikitext"])
+            if len([r for r in rows if r["manager"]]) < 0.8 * self.ea.loc[self.ea["league"] == league["eaLeague"], "club"].nunique():
+                club_titles = wiki.table_links(page["wikitext"], "(?:Stadiums|Teams|Clubs|Stadia|Venues)")
+                club_pages = wiki.fetch_pages("en", club_titles, cache, f"{league['id']}_clubs")
+                rows += [{"team": t, "title": t, "manager": wiki.infobox_manager(club_pages[t]["wikitext"])} for t in club_titles if t in club_pages]
+            self.wiki_managers[league["id"]] = [r for r in rows if r["manager"]]
 
     def match_transfermarkt(self):
         recent = self.tm_players[self.tm_players["last_season"] >= season_year() - 2]
         self.ea_tm = matching.by_birth_date(self.ea, recent)
         self.report["eaTransfermarktMatches"] = f"{len(self.ea_tm)}/{len(self.ea)}"
 
-    def pool_clubs(self) -> dict[str, str]:
+    def pool_clubs(self) -> dict[str, tuple[str, str]]:
         clubs = {}
-        for country, (ea_league, count, _) in config.POOL_COUNTRIES.items():
+        for ea_league, country in config.POOL_LEAGUES.items():
             frame = self.ea[self.ea["league"] == ea_league]
-            strength = frame.groupby("club")["overall"].apply(lambda s: s.nlargest(16).mean()).sort_values(ascending=False)
-            for club in strength.index[:count]:
-                clubs[club] = country
+            for club, members in frame.groupby("club"):
+                clubs[club] = (country or self.nationality(members["nationality"].mode().iloc[0]), ea_league)
         return clubs
 
     def club_meta_from_tm(self, player_indices: list[int]) -> dict:
@@ -119,15 +129,12 @@ class World:
                     best, score = team, s
         return best if score >= 0.75 else None
 
-    def add_ea_league(self, league: dict, ea_clubs: dict[str, str] | None = None):
+    def add_ea_league(self, league: dict, ea_clubs: dict[str, tuple[str, str]] | None = None):
         if ea_clubs is None:
             frame = self.ea[self.ea["league"] == league["eaLeague"]]
             clubs = {club: (league["country"], league["eaLeague"]) for club in frame["club"].unique()}
         else:
-            clubs = {}
-            for club, country in ea_clubs.items():
-                leagues = self.ea.loc[self.ea["club"] == club, "league"].value_counts()
-                clubs[club] = (country, leagues.index[0] if len(leagues) else None)
+            clubs = ea_clubs
         club_ids = []
         for club_name, (country, ea_league) in clubs.items():
             members = self.ea[(self.ea["club"] == club_name) & (self.ea["league"] == ea_league)].index.tolist()
@@ -261,7 +268,7 @@ class World:
         added = Counter()
         for club in self.clubs:
             squad = [p for p in self.players if p["clubId"] == club["id"]]
-            league = next(l for l in config.LEAGUES + [config.OTHER_CLUBS_LEAGUE] if l["id"] == club["leagueId"])
+            league = next(l for l in config.all_leagues() if l["id"] == club["leagueId"])
             ratings = sorted((attributes.best_rating(p["attributes"], p["positions"]) for p in squad), reverse=True)
             level = float(np.mean(ratings[11:])) - 0.8 if len(ratings) > 11 else float(np.mean(ratings)) - 1.5
             goalkeepers = sum(1 for p in squad if p["positions"][0] == "GK")
@@ -290,7 +297,7 @@ class World:
 
     def fit_value_model(self):
         rows = [(p, attributes.best_rating(p["attributes"], p["positions"])) for p in self.players]
-        league_ids = [l["id"] for l in config.LEAGUES] + [config.OTHER_CLUBS_LEAGUE["id"]]
+        league_ids = [l["id"] for l in config.all_leagues()]
         def features(player, rating):
             age = age_on_start(player["birthDate"])
             league_id = player["_league"]["id"]
@@ -327,6 +334,8 @@ class World:
         names = Counter()
         for club in self.clubs:
             manager = overrides.get(club["id"]) or assigned.get(club["id"])
+            if manager and normalize(manager["name"]) in {"tbc", "tba", "vacant", "tbd"}:
+                manager = None
             if manager:
                 nationality = manager.get("nationality") or (self.fifa_codes.get(manager["nat"]) if manager.get("nat") else None)
                 club["manager"] = {k: v for k, v in {"name": manager["name"], "nationality": nationality}.items() if v}
@@ -389,7 +398,7 @@ class World:
         removed = set(overrides.get("removePlayers", []))
         self.players = [p for p in self.players if p["id"] not in removed]
         for player in overrides.get("addPlayers", []):
-            self.players.append({**player, "_league": next(l for l in config.LEAGUES if l["id"] == clubs[player["clubId"]]["leagueId"])})
+            self.players.append({**player, "_league": next(l for l in config.all_leagues() if l["id"] == clubs[player["clubId"]]["leagueId"])})
 
     def validate(self):
         ids = Counter(p["id"] for p in self.players)
@@ -503,6 +512,9 @@ def main():
             world.add_ea_league(league)
         else:
             world.add_tff1(league)
+    for league in config.SIMULATED_LEAGUES:
+        print(f"Building {league['name']}...")
+        world.add_ea_league(league)
     world.add_ea_league(config.OTHER_CLUBS_LEAGUE, world.pool_clubs())
     world.fill_squads()
     world.fit_value_model()

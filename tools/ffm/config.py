@@ -33,7 +33,9 @@ OTHER_CLUBS_WIKI = {
     "Shakhtar Donetsk": "FC Shakhtar Donetsk", "Dynamo Kyiv": "FC Dynamo Kyiv", "Ferencvárosi TC": "Ferencvárosi TC",
     "Qarabağ FK": "Qarabağ FK", "PFC Ludogorets": "PFC Ludogorets Razgrad", "FK Bodø/Glimt": "FK Bodø/Glimt",
     "Malmö FF": "Malmö FF", "APOEL FC": "APOEL FC", "Lech Poznań": "Lech Poznań", "Legia Warszawa": "Legia Warsaw",
-    "FCSB": "FCSB",
+    "FCSB": "FCSB", "AEK Athens": "AEK Athens F.C.", "Hajduk Split": "HNK Hajduk Split", "Omonia FC": "AC Omonia",
+    "HJK Helsinki": "Helsingin Jalkapalloklubi", "Buriram United": "Buriram United F.C.", "Al Ain FC": "Al Ain FC",
+    "Breidablik": "Breiðablik UBK", "Bahia": "Esporte Clube Bahia", "Atl. Nacional": "Atlético Nacional",
 }
 CLUB_NAME_ALIASES = {
     "Man Utd": "Manchester United", "Man City": "Manchester City", "Spurs": "Tottenham Hotspur", "Paris SG": "Paris Saint-Germain",
@@ -61,24 +63,51 @@ LEAGUES = [
     {"id": "be1", "name": "Pro League", "country": "Belgium", "tier": 1, "playable": False, "source": "ea", "eaLeague": "1A Pro League", "tmCompetition": "BE1", "wageFloor": 2500},
 ]
 
+def _sim(id, name, country, tier, ea_league, wage_floor, wiki_page=None):
+    return {"id": id, "name": name, "country": country, "tier": tier, "playable": False, "source": "ea",
+            "eaLeague": ea_league, "wageFloor": wage_floor, "wikiPage": wiki_page}
+
+
+SIMULATED_LEAGUES = [
+    _sim("en2", "Championship", "England", 2, "EFL Championship", 4000, "2026–27 EFL Championship"),
+    _sim("en3", "League One", "England", 3, "EFL League One", 1500, "2026–27 EFL League One"),
+    _sim("en4", "League Two", "England", 4, "EFL League Two", 1000, "2026–27 EFL League Two"),
+    _sim("es2", "LaLiga Hypermotion", "Spain", 2, "LALIGA HYPERMOTION", 1500, "2026–27 Segunda División"),
+    _sim("it2", "Serie B", "Italy", 2, "Serie BKT", 1500, "2026–27 Serie B"),
+    _sim("de2", "2. Bundesliga", "Germany", 2, "Bundesliga 2", 2500, "2026–27 2. Bundesliga"),
+    _sim("de3", "3. Liga", "Germany", 3, "3. Liga", 1000, "2026–27 3. Liga"),
+    _sim("fr2", "Ligue 2", "France", 2, "Ligue 2 BKT", 1500, "2026–27 Ligue 2"),
+    _sim("sc1", "Scottish Premiership", "Scotland", 1, "Scottish Premiership", 1500, "2026–27 Scottish Premiership"),
+    _sim("at1", "Bundesliga (Avusturya)", "Austria", 1, "Ö. Bundesliga", 2000, "2026–27 Austrian Football Bundesliga"),
+    _sim("ch1", "Super League (İsviçre)", "Switzerland", 1, "Brack Super League", 2500, "2026–27 Swiss Super League"),
+    _sim("dk1", "Superliga (Danimarka)", "Denmark", 1, "Metropolitan Division", 2000, "2026–27 Danish Superliga"),
+    _sim("pl1", "Ekstraklasa", "Poland", 1, "Ekstraklasa", 1500, "2026–27 Ekstraklasa"),
+    _sim("no1", "Eliteserien", "Norway", 1, "Eliteserien", 1500, "2026 Eliteserien"),
+    _sim("se1", "Allsvenskan", "Sweden", 1, "Allsvenskan", 1500, "2026 Allsvenskan"),
+    _sim("ro1", "SuperLiga (Romanya)", "Romania", 1, "SUPERLIGA", 1000, "2026–27 Liga I"),
+    _sim("ie1", "Premier Division (İrlanda)", "Republic of Ireland", 1, "SSE Airtricity Men's Premier Division", 800, "2026 League of Ireland Premier Division"),
+    _sim("us1", "MLS", "United States", 1, "MLS", 4000, "2026 Major League Soccer season"),
+    _sim("mx1", "Liga MX", "Mexico", 1, "Liga BBVA MX", 3000, "2026–27 Liga MX season"),
+    _sim("ar1", "Liga Profesional", "Argentina", 1, "LPF", 1500, "2026 Argentine Primera División"),
+    _sim("sa1", "Saudi Pro League", "Saudi Arabia", 1, "ROSHN Saudi League", 8000, "2026–27 Saudi Pro League"),
+    _sim("kr1", "K League 1", "Korea Republic", 1, "K League 1", 2000, "2026 K League 1"),
+    _sim("cn1", "Chinese Super League", "China PR", 1, "CSL", 3000, "2026 Chinese Super League"),
+    _sim("au1", "A-League", "Australia", 1, "Isuzu UTE A League", 1500, "2026–27 A-League Men"),
+    _sim("in1", "Indian Super League", "India", 1, "ISL", 800, "2026–27 Indian Super League"),
+]
+
 OTHER_CLUBS_LEAGUE = {"id": "other", "name": "Diğer kulüpler", "country": None, "tier": 0, "playable": False, "source": "ea", "pool": True, "wageFloor": 2000}
-POOL_COUNTRIES = {
-    "Scotland": ("Scottish Premiership", 6, "2026–27 Scottish Premiership"),
-    "Austria": ("Ö. Bundesliga", 6, "2026–27 Austrian Football Bundesliga"),
-    "Switzerland": ("Brack Super League", 6, "2026–27 Swiss Super League"),
-    "Greece": ("Hellas Liga", 4, "2026–27 Super League Greece"),
-    "Czech Republic": ("Česká Liga", 3, "2026–27 Czech First League"),
-    "Croatia": ("Liga Hrvatska", 2, "2026–27 Croatian Football League"),
-    "Ukraine": ("Ukrayina Liha", 2, "2026–27 Ukrainian Premier League"),
-    "Poland": ("Ekstraklasa", 6, "2026–27 Ekstraklasa"),
-    "Norway": ("Eliteserien", 5, "2026 Eliteserien"),
-    "Sweden": ("Allsvenskan", 5, "2026 Allsvenskan"),
-    "Romania": ("SUPERLIGA", 5, "2026–27 Liga I"),
-    "Cyprus": ("Liga Cyprus", 2, "2026–27 Cypriot First Division"),
-    "Hungary": ("Magyar Liga", 1, "2026–27 Nemzeti Bajnokság I"),
-    "Azerbaijan": ("Liga Azerbaijan", 1, "2026–27 Azerbaijan Premier League"),
-    "Bulgaria": ("Liga Bulgaria", 1, "2026–27 First Professional Football League (Bulgaria)"),
+POOL_LEAGUES = {
+    "Hellas Liga": "Greece", "Česká Liga": "Czech Republic", "Ukrayina Liha": "Ukraine", "Liga Hrvatska": "Croatia",
+    "Liga Cyprus": "Cyprus", "Magyar Liga": "Hungary", "Liga Azerbaijan": "Azerbaijan", "Liga Bulgaria": "Bulgaria",
+    "Finnliiga": "Finland", "Iceland League": "Iceland", "Thailand League": "Thailand", "United Emirates League": "United Arab Emirates",
+    "Liga Colombia": "Colombia", "Liga do Brasil": "Brazil", "CONMEBOL Libertadores": None, "CONMEBOL Sudamericana": None,
 }
+
+
+def all_leagues() -> list[dict]:
+    return LEAGUES + SIMULATED_LEAGUES + [OTHER_CLUBS_LEAGUE]
+
 
 OUTFIELD_ATTRIBUTES = [
     "finishing", "longShots", "passing", "crossing", "dribbling", "firstTouch", "heading",

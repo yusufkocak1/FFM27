@@ -69,7 +69,7 @@ void main(List<String> args) {
     print('');
 
     final known = <String, List<String>>{};
-    for (final league in world.leagues.values.where((l) => l.tier == 1 && l.country != null)) {
+    for (final league in world.leagues.values.where((l) => l.tier == 1 && UefaRules.associationSeeds.containsKey(l.country))) {
       final season = LeagueSeason(world: world, league: league, availability: Availability(), random: random)..playToEnd();
       known[league.country!] = DomesticRankings.fromTable(season.table);
     }

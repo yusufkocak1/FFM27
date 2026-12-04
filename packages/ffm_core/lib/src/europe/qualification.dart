@@ -83,17 +83,12 @@ class Qualification {
 
     String? fill() {
       for (var extra = 0; extra < 40; extra++) {
-        String? best;
+        String? bestCountry;
         for (final (i, country) in countries.indexed) {
-          if (entries(country) >= maxEntries(i + 1) + extra) continue;
-          final clubId = peek(country);
-          if (clubId != null && (best == null || coefficients.club(clubId) > coefficients.club(best))) best = clubId;
+          if (entries(country) >= maxEntries(i + 1) + extra || peek(country) == null) continue;
+          if (bestCountry == null || entries(country) < entries(bestCountry)) bestCountry = country;
         }
-        if (best != null) {
-          final country = coefficients.clubCountry[best]!;
-          while (next(country, consumesHolder: false) != best) {}
-          return best;
-        }
+        if (bestCountry != null) return next(bestCountry, consumesHolder: false);
       }
       return null;
     }

@@ -80,6 +80,11 @@ void main() {
     });
   }
 
+  test('club coefficient seeds refer to existing clubs', () {
+    final world = loadWorld();
+    expect(UefaRules.clubSeeds.keys.where((id) => !world.clubs.containsKey(id)), isEmpty);
+  });
+
   test('league phase table applies UEFA tie-breakers', () {
     final table = LeaguePhaseTable(['a', 'b', 'c'], (id) => id == 'c' ? 50 : 10);
     MatchResult result(String h, String a, int hg, int ag) => MatchResult(

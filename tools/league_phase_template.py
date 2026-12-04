@@ -20,19 +20,14 @@ def structure(pots, size, two, rng):
                 for j in range(i, pots):
                     if two:
                         if i == j:
-                            while True:
-                                perm = list(range(size)); rng.shuffle(perm)
-                                if all(perm[x] != x and perm[perm[x]] != x for x in range(size)): break
-                            for x in range(size): add((i, x), (i, perm[x]))
+                            order = list(range(size)); rng.shuffle(order)
+                            for k in range(size): add((i, order[k]), (i, order[(k + 1) % size]))
                         else:
-                            for _ in range(2):
-                                for attempt in range(1000):
-                                    perm = list(range(size)); rng.shuffle(perm)
-                                    if all((j, perm[x]) not in opp[(i, x)] for x in range(size)): break
-                                else: raise ValueError
-                                for x in range(size):
-                                    if _ == 0: add((i, x), (j, perm[x]))
-                                    else: add((j, perm[x]), (i, x))
+                            a = list(range(size)); rng.shuffle(a)
+                            b = list(range(size)); rng.shuffle(b)
+                            for k in range(size):
+                                add((i, a[k]), (j, b[k]))
+                                add((j, b[k]), (i, a[(k + 1) % size]))
                     else:
                         if i == j:
                             perm = list(range(size)); rng.shuffle(perm)

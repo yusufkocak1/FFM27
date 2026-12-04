@@ -16,7 +16,10 @@ class Coefficients {
     }
     return Coefficients(
       associations: {for (final e in UefaRules.associationSeeds.entries) e.key: List.filled(seasons, e.value / seasons, growable: true)},
-      clubs: {for (final club in world.clubs.values) club.id: List.filled(seasons, 0.6 * pow(1.22, club.reputation) / seasons, growable: true)},
+      clubs: {
+        for (final club in world.clubs.values)
+          club.id: List.filled(seasons, (UefaRules.clubSeeds[club.id] ?? min(30.0, 0.6 * pow(1.22, club.reputation))) / seasons, growable: true)
+      },
       clubCountry: clubCountry,
     );
   }
