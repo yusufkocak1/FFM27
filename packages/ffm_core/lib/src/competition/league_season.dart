@@ -1,0 +1,114 @@
+import 'dart:math';
+
+import '../match/match_result.dart';
+import '../match/quick_match.dart';
+import '../model/club.dart';
+import '../model/league.dart';
+import '../model/player.dart';
+import '../model/world.dart';
+import '../team/lineup.dart';
+import 'availability.dart';
+import 'fixtures.dart';
+import 'league_table.dart';
+
+class PlayerSeasonStats {
+  int appearances = 0;
+  int goals = 0;
+  int assists = 0;
+  int yellowCards = 0;
+  int redCards = 0;
+}
+
+typedef MatchPlayer = MatchResult Function(Fixture fixture, Lineup home, Lineup away);
+typedef LineupProvider = Lineup? Function(Club club);
+
+class LeagueSeason {
+  LeagueSeason({required this.world, required this.league, required this.availability, required Random random})
+      : _random = random,
+        _picker = LineupPicker(world.weights),
+        fixtures = FixtureGenerator.doubleRoundRobin(league.clubIds, random),
+        table = LeagueTable(league.clubIds);
+
+  final World world;
+  final League league;
+  final Availability availability;
+  final Random _random;
+  final LineupPicker _picker;
+  final List<Fixture> fixtures;
+  final LeagueTable table;
+  final List<MatchResult> results = [];
+  final Map<Player, PlayerSeasonStats> playerStats = {};
+  int _nextRound = 1;
+
+  int get rounds => fixtures.isEmpty ? 0 : fixtures.map((f) => f.round).reduce(max);
+
+  int get nextRound => _nextRound;
+
+  bool get isFinished => _nextRound > rounds;
+
+  List<Fixture> fixturesOf(int round) => [for (final f in fixtures) if (f.round == round) f];
+
+  Lineup aiLineup(Club club) => _picker.pickBest(world.squad(club.id), available: availability.isAvailable);
+
+  List<MatchResult> playRound({MatchPlayer? play, LineupProvider? lineupFor}) {
+    if (isFinished) throw StateError('Season finished');
+    final played = <MatchResult>[];
+    for (final fixture in fixturesOf(_nextRound)) {
+      final homeClub = world.clubs[fixture.homeClubId]!;
+      final awayClub = world.clubs[fixture.awayClubId]!;
+      final home = lineupFor?.call(homeClub) ?? aiLineup(homeClub);
+      final away = lineupFor?.call(awayClub) ?? aiLineup(awayClub);
+      final result = play?.call(fixture, home, away) ??
+          QuickMatch.simulate(
+            homeClubId: homeClub.id,
+            awayClubId: awayClub.id,
+            homeLineup: home,
+            awayLineup: away,
+            weights: world.weights,
+            random: _random,
+          );
+      availability.serveBans(world.squad(homeClub.id));
+      availability.serveBans(world.squad(awayClub.id));
+      availability.applyMatch(result);
+      table.record(result);
+      _recordStats(result);
+      results.add(result);
+      played.add(result);
+    }
+    _nextRound++;
+    return played;
+  }
+
+  void playToEnd() {
+    while (!isFinished) {
+      playRound();
+      availability.advanceWeek();
+    }
+  }
+
+  void _recordStats(MatchResult result) {
+    PlayerSeasonStats stats(Player p) => playerStats.putIfAbsent(p, PlayerSeasonStats.new);
+    for (final player in result.appearances) {
+      stats(player).appearances++;
+    }
+    for (final goal in result.goals) {
+      stats(goal.player!).goals++;
+      if (goal.otherPlayer != null) stats(goal.otherPlayer!).assists++;
+    }
+    for (final player in result.yellowCards) {
+      stats(player).yellowCards++;
+    }
+    for (final player in result.redCards) {
+      stats(player).redCards++;
+    }
+  }
+
+  List<MapEntry<Player, PlayerSeasonStats>> topScorers({int limit = 10}) {
+    final entries = playerStats.entries.where((e) => e.value.goals > 0).toList()
+      ..sort((a, b) {
+        final c = b.value.goals.compareTo(a.value.goals);
+        return c != 0 ? c : b.value.assists.compareTo(a.value.assists);
+      });
+    return entries.take(limit).toList();
+  }
+}

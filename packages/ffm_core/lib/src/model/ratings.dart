@@ -1,0 +1,34 @@
+import 'player.dart';
+import 'position.dart';
+
+class PositionWeights {
+  PositionWeights(this._weights) : _totals = {for (final e in _weights.entries) e.key: e.value.values.fold(0.0, (a, b) => a + b)};
+
+  factory PositionWeights.fromJson(Map<String, dynamic> json) => PositionWeights({
+        for (final entry in json.entries)
+          Position.fromCode(entry.key): {
+            for (final w in (entry.value as Map<String, dynamic>).entries) w.key: (w.value as num).toDouble(),
+          },
+      });
+
+  static const double unfamiliarPenalty = 0.85;
+
+  final Map<Position, Map<String, double>> _weights;
+  final Map<Position, double> _totals;
+
+  double raw(Player player, Position position) {
+    if (player.isGoalkeeper != position.isGoalkeeper) return 1;
+    var sum = 0.0;
+    for (final entry in _weights[position]!.entries) {
+      sum += player.attribute(entry.key) * entry.value;
+    }
+    return sum / _totals[position]!;
+  }
+
+  double rating(Player player, Position position) {
+    final value = raw(player, position);
+    return player.positions.contains(position) ? value : value * unfamiliarPenalty;
+  }
+
+  double best(Player player) => player.positions.map((p) => raw(player, p)).reduce((a, b) => a > b ? a : b);
+}
