@@ -41,8 +41,8 @@ Mevki gücü (GK, CB, FB, DM, CM, AM, W, ST), özelliklerin mevkiye özgü ağı
 ### Kaynaklar
 | Lig | Kaynak |
 |---|---|
-| Süper Lig + Avrupa ligleri | Kaggle EA FC 26 veri seti (`KAGGLE_API_TOKEN` ortam değişkeni ile), özellikler 1–20'ye dönüştürülür |
-| TFF 1. Lig | Vikipedi kadroları, özellikler mevki şablonundan kontrollü rastgelelikle üretilir |
+| Süper Lig + Avrupa ligleri | Kaggle EA FC 27 veri seti (`mikedpad/ea-sports-fc27-player-ratings`, 2026-27 kadroları; `KAGGLE_API_TOKEN` ile), özellikler 1–20'ye dönüştürülür. FC 26 seti yedek kaynak ve 1. Lig eşleştirmesi için kullanılır |
+| TFF 1. Lig | Vikipedi kadroları; FC 26'da kaydı olan oyuncular gerçek özellikleriyle, diğerleri mevki şablonundan kontrollü rastgelelikle üretilir |
 | Piyasa değeri, sözleşme, doğum tarihi | Transfermarkt veri seti (`https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/*.csv.gz`, anahtarsız) |
 
 Transfermarkt setinde TFF 1. Lig yok (kontrol edildi). Python scripti (`tools/`) kaynakları birleştirir ve `assets/data/world.json` üretir. Eksikler için elle düzenlenebilir `overrides.json`.

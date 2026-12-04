@@ -1,0 +1,102 @@
+from pathlib import Path
+
+TOOLS_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = TOOLS_DIR.parent
+CACHE_DIR = TOOLS_DIR / "cache"
+DATA_DIR = TOOLS_DIR / "data"
+OUTPUT_FILE = REPO_DIR / "assets" / "data" / "world.json"
+
+SEASON = "2026-27"
+SEASON_START = "2026-07-01"
+RANDOM_SEED = 27
+
+EA_DATASETS = {
+    "fc27": {"ref": "mikedpad/ea-sports-fc27-player-ratings", "file": "players.csv"},
+    "fc26": {"ref": "rovnez/fc-26-fifa-26-player-data", "file": "FC26_20250921.csv"},
+}
+EA_SOURCE = "fc27"
+
+TRANSFERMARKT_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/{name}.csv.gz"
+TRANSFERMARKT_FILES = ["players", "clubs", "competitions"]
+
+TFF1_WIKI_PAGE = "2026–27 TFF 1. Lig"
+
+LEAGUES = [
+    {"id": "tr1", "name": "Süper Lig", "country": "Türkiye", "tier": 1, "playable": True, "source": "ea", "eaLeague": "Trendyol Süper Lig", "tmCompetition": "TR1", "wageFloor": 4000},
+    {"id": "tr2", "name": "1. Lig", "country": "Türkiye", "tier": 2, "playable": True, "source": "wiki", "wageFloor": 1500},
+    {"id": "en1", "name": "Premier League", "country": "England", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Premier League", "tmCompetition": "GB1", "wageFloor": 15000},
+    {"id": "es1", "name": "La Liga", "country": "Spain", "tier": 1, "playable": False, "source": "ea", "eaLeague": "LALIGA EA SPORTS", "tmCompetition": "ES1", "wageFloor": 6000},
+    {"id": "it1", "name": "Serie A", "country": "Italy", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Serie A Enilive", "tmCompetition": "IT1", "wageFloor": 6000},
+    {"id": "de1", "name": "Bundesliga", "country": "Germany", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Bundesliga", "tmCompetition": "L1", "wageFloor": 7000},
+    {"id": "fr1", "name": "Ligue 1", "country": "France", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Ligue 1 McDonald's", "tmCompetition": "FR1", "wageFloor": 5000},
+    {"id": "pt1", "name": "Liga Portugal", "country": "Portugal", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Liga Portugal", "tmCompetition": "PO1", "wageFloor": 2000},
+    {"id": "nl1", "name": "Eredivisie", "country": "Netherlands", "tier": 1, "playable": False, "source": "ea", "eaLeague": "Eredivisie", "tmCompetition": "NL1", "wageFloor": 3000},
+    {"id": "be1", "name": "Pro League", "country": "Belgium", "tier": 1, "playable": False, "source": "ea", "eaLeague": "1A Pro League", "tmCompetition": "BE1", "wageFloor": 2500},
+]
+
+OTHER_CLUBS_LEAGUE = {"id": "other", "name": "Diğer kulüpler", "country": None, "tier": 0, "playable": False, "source": "ea", "pool": True, "wageFloor": 2000}
+OTHER_CLUBS = {
+    "Scotland": ["Celtic", "Rangers"],
+    "Austria": ["RB Salzburg", "SK Sturm Graz"],
+    "Switzerland": ["FC Basel 1893", "BSC Young Boys"],
+    "Czech Republic": ["Slavia Praha", "Sparta Praha", "Viktoria Plzeň"],
+    "Croatia": ["Dinamo Zagreb"],
+    "Greece": ["Olympiacos FC", "Panathinaikos", "PAOK FC"],
+    "Ukraine": ["Shakhtar Donetsk", "Dynamo Kyiv"],
+    "Hungary": ["Ferencvárosi TC"],
+    "Azerbaijan": ["Qarabağ FK"],
+    "Bulgaria": ["PFC Ludogorets"],
+    "Norway": ["FK Bodø/Glimt"],
+    "Sweden": ["Malmö FF"],
+    "Cyprus": ["APOEL FC"],
+    "Poland": ["Lech Poznań", "Legia Warszawa"],
+    "Romania": ["FCSB"],
+}
+
+OUTFIELD_ATTRIBUTES = [
+    "finishing", "longShots", "passing", "crossing", "dribbling", "firstTouch", "heading",
+    "tackling", "marking", "positioning", "vision", "composure", "pace", "physical",
+]
+GOALKEEPER_ATTRIBUTES = [
+    "reflexes", "handling", "oneOnOne", "aerial", "positioning", "distribution", "kicking", "leadership",
+]
+
+POSITIONS = ["GK", "CB", "FB", "DM", "CM", "AM", "W", "ST"]
+
+EA_POSITION_MAP = {
+    "GK": "GK", "CB": "CB", "LB": "FB", "RB": "FB", "LWB": "FB", "RWB": "FB",
+    "CDM": "DM", "CM": "CM", "CAM": "AM", "LM": "W", "RM": "W", "LW": "W", "RW": "W",
+    "CF": "ST", "ST": "ST",
+}
+
+TM_SUB_POSITION_MAP = {
+    "Goalkeeper": "GK", "Centre-Back": "CB", "Left-Back": "FB", "Right-Back": "FB",
+    "Defensive Midfield": "DM", "Central Midfield": "CM", "Attacking Midfield": "AM",
+    "Left Midfield": "W", "Right Midfield": "W", "Left Winger": "W", "Right Winger": "W",
+    "Centre-Forward": "ST", "Second Striker": "ST",
+}
+
+WIKI_POSITION_SPLIT = {
+    "GK": {"GK": 1},
+    "DF": {"CB": 0.55, "FB": 0.45},
+    "MF": {"DM": 0.25, "CM": 0.35, "AM": 0.2, "W": 0.2},
+    "FW": {"ST": 0.6, "W": 0.4},
+}
+
+POSITION_WEIGHTS = {
+    "GK": {"reflexes": 3, "oneOnOne": 2, "handling": 2, "positioning": 2, "aerial": 1.5, "distribution": 1, "kicking": 0.5, "leadership": 1},
+    "CB": {"marking": 3, "tackling": 3, "heading": 3, "positioning": 2, "physical": 2, "pace": 1.5, "composure": 1, "passing": 1, "firstTouch": 0.5},
+    "FB": {"pace": 3, "tackling": 2.5, "marking": 2, "crossing": 2, "physical": 2, "positioning": 1.5, "passing": 1, "dribbling": 1, "firstTouch": 0.5},
+    "DM": {"tackling": 3, "positioning": 2.5, "passing": 2.5, "marking": 2, "physical": 2, "composure": 1.5, "vision": 1, "firstTouch": 1, "heading": 1},
+    "CM": {"passing": 3, "vision": 2.5, "firstTouch": 2, "physical": 2, "composure": 1.5, "positioning": 1.5, "tackling": 1.5, "dribbling": 1, "longShots": 1},
+    "AM": {"vision": 3, "passing": 2.5, "dribbling": 2.5, "firstTouch": 2, "longShots": 1.5, "finishing": 1.5, "composure": 1.5, "pace": 1},
+    "W": {"pace": 3, "dribbling": 3, "crossing": 2.5, "firstTouch": 1.5, "finishing": 1.5, "passing": 1, "vision": 1, "physical": 1},
+    "ST": {"finishing": 3.5, "composure": 2, "positioning": 2, "pace": 2, "heading": 1.5, "firstTouch": 1.5, "physical": 1.5, "dribbling": 1, "longShots": 0.5},
+}
+
+EA_SCALE_LOW = 25
+EA_SCALE_HIGH = 95
+
+TFF1_LEVEL_BELOW_SUPER_LIG = 1.0
+GENERATED_ATTRIBUTE_SPREAD = 1.6
+GENERATED_PLAYER_SPREAD = 1.1
