@@ -18,7 +18,7 @@ class FixturesTab extends StatelessWidget {
         if (f.round >= season.nextRound && (f.homeClubId == career.userClubId || f.awayClubId == career.userClubId)) f,
     ]..sort((a, b) => a.round.compareTo(b.round));
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Text('Oynanan maçlar', style: theme.textTheme.titleMedium),
         if (career.userMatches.isEmpty) const Text('Henüz maç oynanmadı.'),

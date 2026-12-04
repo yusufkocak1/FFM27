@@ -30,7 +30,7 @@ class StatsTab extends StatelessWidget {
       trailing: Text(value, style: theme.textTheme.titleMedium),
     );
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Text('Gol krallığı · ${season.league.name}', style: theme.textTheme.titleMedium),
         if (scorers.isEmpty) const Text('Henüz gol yok.'),

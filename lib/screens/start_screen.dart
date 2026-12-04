@@ -3,7 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_scope.dart';
+import '../theme/app_theme.dart';
 import '../widgets/stars.dart';
+import '../widgets/theme_toggle.dart';
+
+const favouriteClubId = 'fenerbahce';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -26,48 +30,73 @@ class _StartScreenState extends State<StartScreen> {
   Widget build(BuildContext context) {
     final controller = GameScope.of(context);
     final world = controller.world!;
+    final theme = Theme.of(context);
     final leagues = world.leagues.values.where((l) => l.playable).toList();
     final clubs = clubsOf(world, leagueId);
     final strongest = clubs.first.$2, weakest = clubs.last.$2;
-    return Scaffold(
-      appBar: AppBar(title: const Text('FFM27 · Yeni kariyer')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Text('Sezon ${world.season} · Takımını seç', style: Theme.of(context).textTheme.titleMedium),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: SegmentedButton<String>(
-              segments: [for (final league in leagues) ButtonSegment(value: league.id, label: Text(league.name))],
-              selected: {leagueId},
-              onSelectionChanged: (value) => setState(() => leagueId = value.first),
+    double starsOf(double strength) =>
+        strongest == weakest ? 3.0 : 1 + 4 * (strength - weakest) / (strongest - weakest);
+    final favourite = world.clubs[favouriteClubId];
+    return AppBackground(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('FFM27'),
+          actions: [ThemeToggle(controller: controller)],
+        ),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+            const Headline(dark: 'Takımını seç,', accent: 'efsaneni yaz'),
+            const SizedBox(height: 6),
+            Text('Sezon ${world.season} · ${world.clubs.length} kulüp', style: theme.textTheme.bodyLarge),
+            if (favourite != null) ...[
+              const SizedBox(height: 18),
+              _FavouriteCard(club: favourite, onStart: () => _confirm(context, favourite)),
+            ],
+            const SizedBox(height: 18),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final league in leagues)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(league.name),
+                        selected: league.id == leagueId,
+                        showCheckmark: false,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        onSelected: (_) => setState(() => leagueId = league.id),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: ListView.separated(
-              itemCount: clubs.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final (club, strength) = clubs[index];
-                final stars = strongest == weakest ? 3.0 : 1 + 4 * (strength - weakest) / (strongest - weakest);
-                return ListTile(
-                  title: Text(club.name),
-                  subtitle: Text(
-                    [
-                      if (club.manager != null) 'Teknik direktör: ${club.manager!.name}',
-                      if (club.stadium != null) club.stadium!,
-                    ].join(' · '),
-                  ),
-                  trailing: Stars(value: stars),
-                  onTap: () => _confirm(context, club),
-                );
-              },
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: [
+                  for (final (i, (club, strength)) in clubs.indexed) ...[
+                    if (i > 0) const Divider(height: 1, indent: 16, endIndent: 16),
+                    ListTile(
+                      title: Text(club.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                        [
+                          if (club.manager != null) club.manager!.name,
+                          if (club.stadium != null) club.stadium!,
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Stars(value: starsOf(strength)),
+                      onTap: () => _confirm(context, club),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -92,5 +121,62 @@ class _StartScreenState extends State<StartScreen> {
       ),
     );
     if (ok == true) await controller.startCareer(club.id);
+  }
+}
+
+class _FavouriteCard extends StatelessWidget {
+  const _FavouriteCard({required this.club, required this.onStart});
+
+  final Club club;
+  final VoidCallback onStart;
+
+  static const navy = Color(0xFF13235B);
+  static const gold = Color(0xFFFFE14D);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -40,
+            top: -40,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [gold, navy], stops: [0.5, 0.5]),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Pill('Favori takımın', icon: Icons.favorite),
+                const SizedBox(height: 10),
+                Text(club.name, style: theme.textTheme.headlineSmall),
+                if (club.stadium != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 60),
+                    child: Text(club.stadium!, style: theme.textTheme.bodyMedium),
+                  ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: navy, foregroundColor: gold),
+                  onPressed: onStart,
+                  icon: const Icon(Icons.sports_soccer),
+                  label: Text('${club.name} ile başla'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

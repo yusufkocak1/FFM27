@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../game/format.dart';
 import '../game/game_scope.dart';
 import '../widgets/stars.dart';
+import '../widgets/section_card.dart';
 
 class SquadTab extends StatelessWidget {
   const SquadTab({super.key});
@@ -22,7 +23,6 @@ class SquadTab extends StatelessWidget {
         final c = a.primaryPosition.index.compareTo(b.primaryPosition.index);
         return c != 0 ? c : bestRating(world, b).compareTo(bestRating(world, a));
       });
-    final theme = Theme.of(context);
 
     void update(void Function() change) {
       change();
@@ -30,7 +30,7 @@ class SquadTab extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Card(
           child: Padding(
@@ -78,27 +78,37 @@ class SquadTab extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Text('İlk 11', style: theme.textTheme.titleMedium),
-        for (final (i, slot) in lineup.starters.indexed)
-          ListTile(
-            dense: true,
-            leading: SizedBox(
-              width: 40,
-              child: Text(positionLabels[slot.position]!, style: const TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            title: Text(slot.player.name),
-            subtitle: Text('${positionLabels[slot.player.primaryPosition]} · ${ageOf(world, slot.player)} yaş'),
-            trailing: RatingChip(playerRating(world, slot.player, slot.position)),
-            onTap: () => _choosePlayer(context, i, slot.position, lineup),
-          ),
-        const SizedBox(height: 8),
-        Text('Yedekler', style: theme.textTheme.titleMedium),
-        for (final player in lineup.bench) _PlayerTile(player: player, world: world, career: career),
-        const SizedBox(height: 8),
-        Text('Kadro dışı', style: theme.textTheme.titleMedium),
-        for (final player in squad.where((p) => !starters.contains(p) && !lineup.bench.contains(p)))
-          _PlayerTile(player: player, world: world, career: career),
+        const SizedBox(height: 14),
+        SectionCard(
+          title: 'İlk 11',
+          children: [
+            for (final (i, slot) in lineup.starters.indexed)
+              ListTile(
+                dense: true,
+                leading: SizedBox(
+                  width: 40,
+                  child: Text(positionLabels[slot.position]!, style: const TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                title: Text(slot.player.name),
+                subtitle: Text('${positionLabels[slot.player.primaryPosition]} · ${ageOf(world, slot.player)} yaş'),
+                trailing: RatingChip(playerRating(world, slot.player, slot.position)),
+                onTap: () => _choosePlayer(context, i, slot.position, lineup),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SectionCard(
+          title: 'Yedekler',
+          children: [for (final player in lineup.bench) _PlayerTile(player: player, world: world, career: career)],
+        ),
+        const SizedBox(height: 14),
+        SectionCard(
+          title: 'Kadro dışı',
+          children: [
+            for (final player in squad.where((p) => !starters.contains(p) && !lineup.bench.contains(p)))
+              _PlayerTile(player: player, world: world, career: career),
+          ],
+        ),
       ],
     );
   }

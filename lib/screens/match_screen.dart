@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_controller.dart';
+import '../theme/app_theme.dart';
+import '../widgets/club_badge.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key, required this.match, required this.controller, required this.mode});
@@ -128,38 +130,82 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: result != null && widget.mode == MatchMode.quick || !started,
-      child: Scaffold(
-        appBar: AppBar(title: Text(widget.match.label), automaticallyImplyLeading: !started || result != null),
-        body: widget.mode == MatchMode.quick ? _quickResult(context) : _watch(context),
+      child: AppBackground(
+        child: Scaffold(
+          appBar: AppBar(title: Text(widget.match.label), automaticallyImplyLeading: !started || result != null),
+          body: widget.mode == MatchMode.quick ? _quickResult(context) : _watch(context),
+        ),
       ),
     );
   }
 
-  Widget _scoreboard(BuildContext context, {required int home, required int away, String? clock, String? extra}) {
+  Widget _scoreboard(
+    BuildContext context, {
+    required int home,
+    required int away,
+    String? clock,
+    String? extra,
+    double? progress,
+  }) {
     final theme = Theme.of(context);
-    return Container(
-      color: theme.colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+    final userHome = widget.match.userIsHome;
+    Widget team(String name, bool user) => Expanded(
       child: Column(
         children: [
-          Row(
+          ClubBadge(name: name, size: 44, highlight: user),
+          const SizedBox(height: 6),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: theme.textTheme.titleSmall?.copyWith(fontWeight: user ? FontWeight.w900 : FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+    Widget digit(int value) =>
+        Text('$value', style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, letterSpacing: -1));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
+          child: Column(
             children: [
-              Expanded(
-                child: Text(homeName, textAlign: TextAlign.right, style: theme.textTheme.titleMedium),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  team(homeName, userHome),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      children: [
+                        digit(home),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(':', style: theme.textTheme.headlineMedium?.copyWith(color: AppColors.draw)),
+                        ),
+                        digit(away),
+                      ],
+                    ),
+                  ),
+                  team(awayName, !userHome),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Text(
-                  '$home - $away',
-                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+              if (clock != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(clock, style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.primary)),
                 ),
-              ),
-              Expanded(child: Text(awayName, style: theme.textTheme.titleMedium)),
+              if (progress != null) ...[const SizedBox(height: 10), ProgressLine(value: progress)],
+              if (extra != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(extra, style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+                ),
             ],
           ),
-          if (clock != null) Text(clock, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
-          if (extra != null) Text(extra, style: theme.textTheme.bodySmall),
-        ],
+        ),
       ),
     );
   }
@@ -236,6 +282,7 @@ class _MatchScreenState extends State<MatchScreen> {
           home: sim.homeGoals,
           away: sim.awayGoals,
           clock: clock,
+          progress: finished ? 1 : sim.minute / 90,
           extra:
               'Şut ${h.shots}(${h.shotsOnTarget}) - ${a.shots}(${a.shotsOnTarget}) · Topla oynama %$possession - %${100 - possession}',
         ),
@@ -244,7 +291,7 @@ class _MatchScreenState extends State<MatchScreen> {
               ? _lineups(context)
               : ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   itemCount: feed.length,
                   itemBuilder: (context, index) {
                     final (event, text) = feed[feed.length - 1 - index];
@@ -289,14 +336,19 @@ class _MatchScreenState extends State<MatchScreen> {
       ),
     );
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          column(request.homeLineup, homeName),
-          const SizedBox(width: 12),
-          column(request.awayLineup, awayName),
-        ],
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              column(request.homeLineup, homeName),
+              const SizedBox(width: 12),
+              column(request.awayLineup, awayName),
+            ],
+          ),
+        ),
       ),
     );
   }

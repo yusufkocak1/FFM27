@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game/format.dart';
 import '../game/game_controller.dart';
 import '../game/game_scope.dart';
+import '../theme/app_theme.dart';
+import '../widgets/club_badge.dart';
 import 'match_screen.dart';
 
 class OverviewTab extends StatelessWidget {
@@ -15,14 +17,18 @@ class OverviewTab extends StatelessWidget {
     final career = controller.career!;
     final next = controller.next;
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         if (next != null) _NextMatchCard(match: next) else const _SeasonSummaryCard(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        _UpcomingStrip(career: career),
+        const SizedBox(height: 14),
+        _StatGrid(career: career),
+        const SizedBox(height: 14),
         _LeagueSnippet(career: career),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         _EuropeCard(career: career),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         _RecentResults(career: career),
       ],
     );
@@ -48,22 +54,32 @@ class _NextMatchCard extends StatelessWidget {
       return p == 0 ? '' : '$p.';
     }
 
+    final knockout = match.request.knockout;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Sıradaki maç · Hafta ${match.week}', style: theme.textTheme.labelLarge),
-            Text(match.label, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
-            if (match.request.knockout != null &&
-                match.request.knockout!.homeCarry + match.request.knockout!.awayCarry > 0)
+            Text('Sıradaki maç', textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 2),
+            Text(
+              match.label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (knockout != null && knockout.homeCarry + knockout.awayCarry > 0)
               Text(
-                'İlk maç: ${away.name} ${match.request.knockout!.awayCarry} - ${match.request.knockout!.homeCarry} ${home.name}',
+                'İlk maç: ${away.name} ${knockout.awayCarry} - ${knockout.homeCarry} ${home.name}',
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall,
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: _TeamLabel(
@@ -72,7 +88,10 @@ class _NextMatchCard extends StatelessWidget {
                     highlight: home.id == career.userClubId,
                   ),
                 ),
-                Text('vs', style: theme.textTheme.titleLarge),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text('VS', style: theme.textTheme.headlineSmall?.copyWith(color: AppColors.orange)),
+                ),
                 Expanded(
                   child: _TeamLabel(
                     name: away.name,
@@ -82,11 +101,23 @@ class _NextMatchCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (match.request.neutralVenue) const Center(child: Text('Tarafsız saha')),
+            if (match.request.neutralVenue)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('Tarafsız saha', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
+              ),
+            const SizedBox(height: 16),
+            ProgressLine(value: (match.week - 1) / Career.lastWeek),
+            const SizedBox(height: 4),
+            Text(
+              'Hafta ${match.week} / ${Career.lastWeek} · sezon ilerlemesi',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
             const SizedBox(height: 16),
             SegmentedButton<MatchMode>(
               segments: const [
-                ButtonSegment(value: MatchMode.watch, icon: Icon(Icons.visibility), label: Text('İzle')),
+                ButtonSegment(value: MatchMode.watch, icon: Icon(Icons.visibility_outlined), label: Text('İzle')),
                 ButtonSegment(value: MatchMode.quick, icon: Icon(Icons.fast_forward), label: Text('Hızlı sonuç')),
               ],
               selected: {controller.matchMode},
@@ -121,12 +152,102 @@ class _TeamLabel extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
+        ClubBadge(name: name, highlight: highlight),
+        const SizedBox(height: 8),
         Text(
           name,
           textAlign: TextAlign.center,
-          style: theme.textTheme.titleLarge?.copyWith(fontWeight: highlight ? FontWeight.bold : FontWeight.normal),
+          maxLines: 2,
+          style: theme.textTheme.titleMedium?.copyWith(fontWeight: highlight ? FontWeight.w900 : FontWeight.w600),
         ),
         if (detail.isNotEmpty) Text('Ligde $detail', style: theme.textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _UpcomingStrip extends StatelessWidget {
+  const _UpcomingStrip({required this.career});
+
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) {
+    final season = career.league;
+    final id = career.userClubId;
+    final weeks = career.leagueWeeks[season.league.id]!;
+    final upcoming = [
+      for (final f in season.fixtures)
+        if (f.round >= season.nextRound && (f.homeClubId == id || f.awayClubId == id)) f,
+    ]..sort((a, b) => a.round.compareTo(b.round));
+    if (upcoming.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: 84,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: upcoming.length.clamp(0, 10),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final f = upcoming[i];
+          final home = f.homeClubId == id;
+          final opponent = clubName(career.world, home ? f.awayClubId : f.homeClubId);
+          final first = i == 0;
+          final fg = first ? Colors.white : theme.colorScheme.onSurface;
+          return Container(
+            width: 66,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: first ? AppColors.green : theme.cardTheme.color,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Text('Hf ${weeks[f.round - 1]}', style: TextStyle(fontSize: 12, color: fg.withValues(alpha: 0.75))),
+                Text(
+                  opponent.length > 3 ? opponent.substring(0, 3).toUpperCase() : opponent.toUpperCase(),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: fg),
+                ),
+                Text(home ? 'İç saha' : 'Deplasman', style: TextStyle(fontSize: 10, color: fg.withValues(alpha: 0.75))),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StatGrid extends StatelessWidget {
+  const _StatGrid({required this.career});
+
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) {
+    final played = career.league.nextRound > 1;
+    final row = career.league.table.row(career.userClubId);
+    final position = career.league.table.positionOf(career.userClubId);
+    final form = career.userMatches.reversed.take(5).map((m) => outcomeOf(career, m)).toList().reversed.join(' ');
+    Widget pair(Widget a, Widget b) => Row(
+      children: [
+        Expanded(child: a),
+        const SizedBox(width: 12),
+        Expanded(child: b),
+      ],
+    );
+    return Column(
+      children: [
+        pair(
+          StatTile(icon: Icons.leaderboard_outlined, label: 'Lig sırası', value: played ? '$position.' : '-'),
+          StatTile(icon: Icons.stars_outlined, label: 'Puan', value: '${row.points}', accent: true),
+        ),
+        const SizedBox(height: 12),
+        pair(
+          StatTile(icon: Icons.sports_soccer, label: 'Gol', value: '${row.goalsFor} - ${row.goalsAgainst}'),
+          StatTile(icon: Icons.trending_up, label: 'Form', value: form.isEmpty ? '-' : form, accent: true),
+        ),
       ],
     );
   }
@@ -183,7 +304,7 @@ class _LeagueSnippet extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -281,7 +402,7 @@ class _RecentResults extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -303,30 +424,21 @@ class ResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final result = played.result;
-    final userHome = played.match.userIsHome;
-    final scored = userHome ? result.homeGoals : result.awayGoals;
-    final conceded = userHome ? result.awayGoals : result.homeGoals;
-    final penaltyWin = result.wentToPenalties ? result.penaltyWinnerClubId == career.userClubId : null;
-    final outcome = penaltyWin != null
-        ? (penaltyWin ? 'G' : 'M')
-        : scored > conceded
-        ? 'G'
-        : scored < conceded
-        ? 'M'
-        : 'B';
+    final outcome = outcomeOf(career, played);
     final color = switch (outcome) {
-      'G' => const Color(0xFF2E7D32),
-      'M' => const Color(0xFFC62828),
-      _ => const Color(0xFF757575),
+      'G' => AppColors.win,
+      'M' => AppColors.loss,
+      _ => AppColors.draw,
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
           Container(
-            width: 22,
+            width: 26,
+            height: 26,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+            decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
             child: Text(
               outcome,
               style: const TextStyle(color: Color(0xFFFFFFFF), fontWeight: FontWeight.bold),
@@ -347,4 +459,13 @@ class ResultRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String outcomeOf(Career career, PlayedUserMatch played) {
+  final result = played.result;
+  final userHome = played.match.userIsHome;
+  final scored = userHome ? result.homeGoals : result.awayGoals;
+  final conceded = userHome ? result.awayGoals : result.homeGoals;
+  if (result.wentToPenalties) return result.penaltyWinnerClubId == career.userClubId ? 'G' : 'M';
+  return scored > conceded ? 'G' : (scored < conceded ? 'M' : 'B');
 }

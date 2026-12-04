@@ -4,6 +4,7 @@ import 'package:ffm_core/ffm_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 enum MatchMode { watch, quick }
 
@@ -17,6 +18,7 @@ class GameController extends ChangeNotifier {
   bool busy = false;
   String? error;
   MatchMode matchMode = MatchMode.watch;
+  ThemeMode themeMode = ThemeMode.light;
 
   bool get loaded => world != null;
 
@@ -53,6 +55,11 @@ class GameController extends ChangeNotifier {
 
   void setMatchMode(MatchMode mode) {
     matchMode = mode;
+    notifyListeners();
+  }
+
+  void toggleTheme() {
+    themeMode = themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     notifyListeners();
   }
 

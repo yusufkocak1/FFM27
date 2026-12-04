@@ -27,8 +27,10 @@ class _TablesTabState extends State<TablesTab> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: DropdownButton<String>(
+            underline: const SizedBox.shrink(),
+            style: Theme.of(context).textTheme.titleMedium,
             isExpanded: true,
             value: current,
             items: [for (final e in options.entries) DropdownMenuItem(value: e.key, child: Text(e.value))],
@@ -36,12 +38,18 @@ class _TablesTabState extends State<TablesTab> {
           ),
         ),
         Expanded(
-          child: current.startsWith('eu:')
-              ? _EuropeView(
-                  career: career,
-                  competition: career.europe.competitions.values.firstWhere((c) => 'eu:${c.type.id}' == current),
-                )
-              : _LeagueTableView(career: career, season: career.leagues[current]!),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Card(
+              clipBehavior: Clip.antiAlias,
+              child: current.startsWith('eu:')
+                  ? _EuropeView(
+                      career: career,
+                      competition: career.europe.competitions.values.firstWhere((c) => 'eu:${c.type.id}' == current),
+                    )
+                  : _LeagueTableView(career: career, season: career.leagues[current]!),
+            ),
+          ),
         ),
       ],
     );
@@ -131,7 +139,7 @@ class _LeagueTableView extends StatelessWidget {
     return ListView(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
           child: Text(
             '${season.nextRound - 1}/${season.rounds}. hafta oynandı',
             style: Theme.of(context).textTheme.bodySmall,

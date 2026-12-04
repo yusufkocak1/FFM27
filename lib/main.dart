@@ -4,6 +4,7 @@ import 'game/game_controller.dart';
 import 'game/game_scope.dart';
 import 'screens/home_screen.dart';
 import 'screens/start_screen.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,39 +19,64 @@ class Ffm27App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FFM27',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B7F3B), brightness: Brightness.dark),
-        useMaterial3: true,
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => MaterialApp(
+        title: 'FFM27',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: controller.themeMode,
+        home: GameScope(
+          controller: controller,
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final Widget page;
+              if (controller.error != null && !controller.loaded) {
+                page = AppBackground(
+                  child: Scaffold(body: Center(child: Text('Veri yüklenemedi: ${controller.error}'))),
+                );
+              } else if (!controller.loaded) {
+                page = const _Splash();
+              } else if (controller.career == null) {
+                page = const StartScreen();
+              } else {
+                page = const HomeScreen();
+              }
+              return Stack(
+                children: [
+                  page,
+                  if (controller.busy)
+                    const ColoredBox(
+                      color: Color(0x55000000),
+                      child: Center(child: _BusyCard()),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
-      home: GameScope(
-        controller: controller,
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final Widget page;
-            if (controller.error != null && !controller.loaded) {
-              page = Scaffold(body: Center(child: Text('Veri yüklenemedi: ${controller.error}')));
-            } else if (!controller.loaded) {
-              page = const _Splash();
-            } else if (controller.career == null) {
-              page = const StartScreen();
-            } else {
-              page = const HomeScreen();
-            }
-            return Stack(
-              children: [
-                page,
-                if (controller.busy)
-                  const ColoredBox(
-                    color: Color(0x88000000),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-              ],
-            );
-          },
+    );
+  }
+}
+
+class _BusyCard extends StatelessWidget {
+  const _BusyCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 14),
+            Text('Simülasyon sürüyor…', style: TextStyle(fontWeight: FontWeight.w600)),
+          ],
         ),
       ),
     );
@@ -62,17 +88,19 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('FFM27', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
-            SizedBox(height: 24),
-            CircularProgressIndicator(),
-            SizedBox(height: 12),
-            Text('Dünya yükleniyor…'),
-          ],
+    return const AppBackground(
+      child: Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Headline(dark: 'FFM27', accent: 'Fast Football Manager', size: 40, align: TextAlign.center),
+              SizedBox(height: 28),
+              CircularProgressIndicator(),
+              SizedBox(height: 12),
+              Text('Dünya yükleniyor…'),
+            ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,6 @@
 # FFM27
 
-Çevrimdışı Android futbol menajerliği (Flutter). Tasarım ve yol haritası: [PLAN.md](PLAN.md).
+**Fast Football Manager**: çevrimdışı Android futbol menajerliği (Flutter). Tasarım ve yol haritası: [PLAN.md](PLAN.md).
 
 ## Yapı
 - `tools/`: veri hattı (Python), `assets/data/world.json` üretir
