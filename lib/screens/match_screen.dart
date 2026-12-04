@@ -33,6 +33,7 @@ class _MatchScreenState extends State<MatchScreen> {
   int speed = 0;
   bool paused = true;
   bool started = false;
+  bool leaving = false;
   MatchResult? result;
 
   String get homeName => clubName(world, widget.match.request.homeClubId);
@@ -121,18 +122,34 @@ class _MatchScreenState extends State<MatchScreen> {
   }
 
   Future<void> _continue() async {
+    if (leaving || result == null) return;
+    setState(() => leaving = true);
     final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
     await widget.controller.finishMatch(result!);
-    navigator.pop();
+    if (route != null && route.isActive) navigator.removeRoute(route);
   }
+
+  Widget _continueButton() => FilledButton(
+    onPressed: leaving ? null : _continue,
+    child: leaving
+        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+        : const Text('Devam'),
+  );
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: result != null && widget.mode == MatchMode.quick || !started,
+      canPop: !started && !leaving,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _continue();
+      },
       child: AppBackground(
         child: Scaffold(
-          appBar: AppBar(title: Text(widget.match.label), automaticallyImplyLeading: !started || result != null),
+          appBar: AppBar(
+            title: Text(widget.match.label),
+            automaticallyImplyLeading: (!started || result != null) && !leaving,
+          ),
           body: widget.mode == MatchMode.quick ? _quickResult(context) : _watch(context),
         ),
       ),
@@ -253,10 +270,7 @@ class _MatchScreenState extends State<MatchScreen> {
         ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(onPressed: _continue, child: const Text('Devam')),
-          ),
+          child: SizedBox(width: double.infinity, child: _continueButton()),
         ),
       ],
     );
@@ -303,10 +317,7 @@ class _MatchScreenState extends State<MatchScreen> {
         if (finished)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(onPressed: _continue, child: const Text('Devam')),
-            ),
+            child: SizedBox(width: double.infinity, child: _continueButton()),
           ),
         if (!finished && paused && started)
           Padding(
