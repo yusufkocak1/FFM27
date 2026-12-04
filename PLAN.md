@@ -26,16 +26,26 @@ Basit, hızlı oynanan bir futbol menajerlik oyunu. Kişisel kullanım, reklams�
 - Sonraki aşamada Avrupa Ligi ve Konferans Ligi aynı motorla eklenir.
 
 ## Oyuncu verisi
-Oyuncu modeli: `name, age, position (GK/DF/MF/FW), rating (1–99), value, wage, nationality, clubId`
+Temel alanlar: `name, birthDate, position, clubId, nationality, value, wage, contractUntil`
 
-Kaynaklar:
-1. **EA FC veri seti (Kaggle, CSV)**: Süper Lig ve büyük Avrupa ligleri için gerçekçi `rating`.
-2. **Transfermarkt tabanlı veri seti (Kaggle)**: EA FC'de olmayan ligler, özellikle **TFF 1. Lig**. Bu oyuncularda `rating`, piyasa değeri, yaş ve lig seviyesinden formülle türetilir.
-3. Eksik kalan kadrolar için elle düzenlenebilir bir `overrides.json`.
+### Özellikler (1–20 ölçeği)
+**Saha oyuncuları (14):**
+- Teknik: Bitiricilik, Uzaktan şut, Pas, Orta, Top sürme, İlk kontrol, Kafa, Top kapma, Markaj
+- Zihinsel: Pozisyon alma, Vizyon, Soğukkanlılık
+- Fiziksel: Hız, Güç/dayanıklılık
 
-Python scripti bu kaynakları birleştirir ve `assets/data/world.json` üretir. Yeni sezon geldiğinde CSV'ler güncellenir, script yeniden çalıştırılır.
+**Kaleciler (8):** Refleks, Elle kontrol, Bire bir, Hava topu, Pozisyon alma, Ayakla oyun, Degaj, Liderlik
 
-> Not: Veri setlerinin TFF 1. Lig'i ne kadar kapsadığı, ilk adımda indirip kontrol edilecek.
+Mevki gücü (GK, CB, FB, DM, CM, AM, W, ST), özelliklerin mevkiye özgü ağırlıklarla birleşimidir. Maç motoru özellikleri doğrudan kullanır (şut: Bitiricilik vs Refleks/Bire bir, oyun kontrolü: Pas/Vizyon, duran top: Kafa vs Hava topu).
+
+### Kaynaklar
+| Lig | Kaynak |
+|---|---|
+| Süper Lig + Avrupa ligleri | Kaggle EA FC 26 veri seti (`KAGGLE_API_TOKEN` ortam değişkeni ile), özellikler 1–20'ye dönüştürülür |
+| TFF 1. Lig | Vikipedi kadroları, özellikler mevki şablonundan kontrollü rastgelelikle üretilir |
+| Piyasa değeri, sözleşme, doğum tarihi | Transfermarkt veri seti (`https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/*.csv.gz`, anahtarsız) |
+
+Transfermarkt setinde TFF 1. Lig yok (kontrol edildi). Python scripti (`tools/`) kaynakları birleştirir ve `assets/data/world.json` üretir. Eksikler için elle düzenlenebilir `overrides.json`.
 
 ## Oyun döngüsü (bir hafta)
 1. Kadro / diziliş / taktik (Hücum–Dengeli–Defans)
