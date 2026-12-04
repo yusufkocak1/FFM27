@@ -28,7 +28,7 @@ class DrawFailure implements Exception {
 
 class LeaguePhaseDraw {
   LeaguePhaseDraw(this.pots, this.countryOf, this.random, {this.maxPerCountry = 2, this.sameCountryAllowed = false})
-      : _template = pots.length == 4 ? twoPerPotTemplate : onePerPotTemplate,
+      : _templates = pots.length == 4 ? twoPerPotTemplates : onePerPotTemplates,
         _matchdays = pots.length == 4 ? 8 : 6;
 
   final List<List<String>> pots;
@@ -40,7 +40,7 @@ class LeaguePhaseDraw {
   static List<LeaguePhaseMatch> relaxed(List<List<String>> pots, String Function(String) countryOf, Random random) {
     for (final (limit, sameCountry) in [(2, false), (3, false), (99, true)]) {
       try {
-        return LeaguePhaseDraw(pots, countryOf, random, maxPerCountry: limit, sameCountryAllowed: sameCountry).draw(restarts: 30);
+        return LeaguePhaseDraw(pots, countryOf, random, maxPerCountry: limit, sameCountryAllowed: sameCountry).draw();
       } on DrawFailure {
         continue;
       }
@@ -48,7 +48,8 @@ class LeaguePhaseDraw {
     throw const DrawFailure('no draw found');
   }
 
-  final List<(int, int, int, int, int)> _template;
+  final List<List<(int, int, int, int, int)>> _templates;
+  late List<(int, int, int, int, int)> _template;
   final int _matchdays;
 
   late List<List<String>> _slots;
@@ -59,7 +60,16 @@ class LeaguePhaseDraw {
 
   int get _potSize => pots.first.length;
 
-  List<LeaguePhaseMatch> draw({int restarts = 200, int nodeLimit = 20000}) {
+  List<LeaguePhaseMatch> draw({int restarts = 3, int nodeLimit = 5000}) {
+    for (final template in List.of(_templates)..shuffle(random)) {
+      _template = template;
+      final matches = _drawWith(restarts, nodeLimit);
+      if (matches != null) return matches;
+    }
+    throw const DrawFailure('no draw satisfies the country restrictions');
+  }
+
+  List<LeaguePhaseMatch>? _drawWith(int restarts, int nodeLimit) {
     final size = _potSize;
     _neighbours = List.generate(pots.length * size, (_) => <int>[]);
     for (final (hp, hs, ap, as_, _) in _template) {
@@ -85,7 +95,7 @@ class LeaguePhaseDraw {
         return _build();
       }
     }
-    throw const DrawFailure('no draw satisfies the country restrictions');
+    return null;
   }
 
   bool _fits(int club, int slot) {

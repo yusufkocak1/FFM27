@@ -33,7 +33,7 @@ Basit, hızlı oynanan bir futbol menajerlik oyunu. Kişisel kullanım, reklams�
 - **Eleme ağacı**: ilk 8 son 16'ya, 9–24 play-off'a ((9/10–23/24), (11/12–21/22) …). 1-2, 3-4, 5-6, 7-8 farklı yarılarda; üst sıradaki kulüp rövanşı evinde oynar. Deplasman golü yok, uzatma ve penaltı var; final tarafsız sahada tek maç.
 - **Kartlar**: 3 sarı = 1 maç ceza; sarılar eleme turundan ve çeyrek finalden sonra silinir. Kırmızı kart ayrıca ceza getirir.
 - **Para ve katsayı**: katılım, galibiyet/beraberlik ve tur primleri (yaklaşık rakamlar); galibiyet 2, beraberlik 1 katsayı puanı, tur bonusları. Ülke katsayısı = kulüp puanları / katılımcı sayısı.
-- Kura sabit bir fikstür şablonuna yerleştirme yaptığı için çok nadir durumlarda (ör. bir torbada aynı ülkeden 4–5 kulüp) ülke kısıtı çözülemez; o zaman önce "aynı ülkeden en fazla 3 rakip"e, gerekirse daha fazlasına gevşetilir.
+- Kura 24 (Konferans Ligi için 8) hazır fikstür şablonundan birine yerleştirme yapar; nadir durumlarda (ör. bir torbada aynı ülkeden 4–5 kulüp) ülke kısıtı çözülemez; o zaman önce "aynı ülkeden en fazla 3 rakip"e, gerekirse daha fazlasına gevşetilir.
 - Sınırlamalar: tek eleme turu var. EA verisinde olmayan ülkeler (Sırbistan, İsrail …) yok. Başlangıç kulüp katsayıları yaklaşık değerlerdir (`UefaRules.clubSeeds`).
 
 ## Oyuncu verisi
