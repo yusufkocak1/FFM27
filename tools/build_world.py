@@ -58,12 +58,28 @@ class World:
             for column in converted.columns:
                 frame[column] = converted[column].values
         cache = config.CACHE_DIR / "wiki"
-        self.wiki_tr1 = wiki.league_teams(wiki.fetch_page("en", config.TFF1_WIKI_PAGE.replace("TFF 1. Lig", "Süper Lig"), cache, "tr1_league")["wikitext"])
-        self.wiki_tr2 = wiki.league_teams(wiki.fetch_page("en", config.TFF1_WIKI_PAGE, cache, "tr2_league")["wikitext"])
+        league_pages = wiki.fetch_pages("en", list(config.LEAGUE_WIKI_PAGES.values()), cache, "league_seasons")
+        self.wiki_tr1 = wiki.league_teams(league_pages[config.LEAGUE_WIKI_PAGES["tr1"]]["wikitext"])
+        self.wiki_tr2 = wiki.league_teams(league_pages[config.TFF1_WIKI_PAGE]["wikitext"])
         pages = wiki.fetch_pages("en", [t["title"] for t in self.wiki_tr2], cache, "tr2_clubs")
         for team in self.wiki_tr2:
             page = pages.get(team["title"])
             team["squad"] = wiki.squad(page["wikitext"]) if page else []
+            team["manager"] = wiki.infobox_manager(page["wikitext"]) if page else None
+        self.wiki_managers = {}
+        for league_id, title in config.LEAGUE_WIKI_PAGES.items():
+            rows = wiki.personnel(league_pages[title]["wikitext"])
+            if not rows and league_id != "tr2":
+                club_titles = wiki.table_links(league_pages[title]["wikitext"], "Stadiums")
+                club_pages = wiki.fetch_pages("en", club_titles, cache, f"{league_id}_clubs")
+                rows = [{"team": t, "title": t, "manager": wiki.infobox_manager(club_pages[t]["wikitext"])} for t in club_titles if t in club_pages]
+            self.wiki_managers[league_id] = [r for r in rows if r["manager"]]
+        pool_pages = wiki.fetch_pages("en", list(config.OTHER_CLUBS_WIKI.values()), cache, "other_clubs")
+        self.wiki_managers["other"] = [
+            {"team": ea_name, "title": title, "manager": wiki.infobox_manager(pool_pages[title]["wikitext"])}
+            for ea_name, title in config.OTHER_CLUBS_WIKI.items() if title in pool_pages
+        ]
+        self.wiki_managers["other"] = [r for r in self.wiki_managers["other"] if r["manager"]]
 
     def match_transfermarkt(self):
         recent = self.tm_players[self.tm_players["last_season"] >= season_year() - 2]
@@ -105,14 +121,14 @@ class World:
             if not members:
                 print(f"  WARNING: no EA players for club {club_name!r}")
                 continue
-            display_name, meta = club_name, self.club_meta_from_tm(members)
+            display_name, meta = config.CLUB_DISPLAY_NAMES.get(club_name, club_name), self.club_meta_from_tm(members)
             if league["id"] == "tr1":
                 team = self.wiki_team_for(club_name)
                 if team:
                     display_name = team["name"]
                     meta = {"stadium": team["stadium"], "capacity": team["capacity"], "city": team["city"]}
             club_id = self.new_club_id(display_name)
-            self.clubs.append({"id": club_id, "name": display_name, "leagueId": league["id"], "country": country, **meta})
+            self.clubs.append({"id": club_id, "name": display_name, "eaName": club_name, "leagueId": league["id"], "country": country, **meta})
             club_ids.append(club_id)
             for index in members:
                 self.players.append(self.ea_player(index, club_id, league))
@@ -284,6 +300,36 @@ class World:
             player["value"] = round_money(max(player["value"], 25_000))
         self.report["estimatedValues"] = filled
 
+    def assign_managers(self):
+        assigned = {}
+        for league in self.leagues:
+            clubs = [c for c in self.clubs if c["id"] in set(league["clubIds"])]
+            if league["id"] == "tr2":
+                for club in clubs:
+                    team = next(t for t in self.wiki_tr2 if t["name"] == club["name"])
+                    assigned[club["id"]] = team.get("manager")
+            else:
+                assigned.update(match_managers(clubs, self.wiki_managers.get(league["id"], [])))
+        overrides = sources.load_json("overrides.json").get("managers", {})
+        names = Counter()
+        for club in self.clubs:
+            manager = overrides.get(club["id"]) or assigned.get(club["id"])
+            if manager:
+                nationality = manager.get("nationality") or (self.fifa_codes.get(manager["nat"]) if manager.get("nat") else None)
+                club["manager"] = {k: v for k, v in {"name": manager["name"], "nationality": nationality}.items() if v}
+                names[manager["name"]] += 1
+        self.report["clubsWithoutManager"] = [c["id"] for c in self.clubs if "manager" not in c]
+        self.report["managersAtSeveralClubs"] = {n: [c["id"] for c in self.clubs if c.get("manager", {}).get("name") == n] for n, k in names.items() if k > 1}
+
+    def assign_facilities_and_staff(self):
+        for club in self.clubs:
+            strength = (club["reputation"] - 1) / 19
+            club["facilities"] = {
+                key: int(np.clip(round(1 + (config.FACILITY_MAX_LEVEL - 1) * strength + self.rng.normal(0, 0.45)), 1, config.FACILITY_MAX_LEVEL))
+                for key in config.FACILITIES
+            }
+            club["staff"] = {role: int(round(low + (high - low) * strength)) for role, (low, high) in config.STAFF_ROLES.items()}
+
     def finalize_contracts_and_wages(self):
         minimum = f"{season_year() + 1}-05-31"
         for player in self.players:
@@ -301,6 +347,7 @@ class World:
         logs = {k: math.log10(v) for k, v in totals.items()}
         low, high = min(logs.values()), max(logs.values())
         for club in self.clubs:
+            club.setdefault("reputation", 0)
             club["reputation"] = int(round(1 + 19 * (logs.get(club["id"], low) - low) / (high - low)))
             club["squadValue"] = int(totals[club["id"]])
 
@@ -319,7 +366,11 @@ class World:
                 print(f"  WARNING: override for unknown player {player_id}")
         for club_id, changes in overrides.get("clubs", {}).items():
             if club_id in clubs:
-                clubs[club_id].update(changes)
+                for key, value in changes.items():
+                    if isinstance(value, dict) and isinstance(clubs[club_id].get(key), dict):
+                        clubs[club_id][key].update(value)
+                    else:
+                        clubs[club_id][key] = value
             else:
                 print(f"  WARNING: override for unknown club {club_id}")
         removed = set(overrides.get("removePlayers", []))
@@ -369,9 +420,53 @@ class World:
             "attributeKeys": {"outfield": config.OUTFIELD_ATTRIBUTES, "goalkeeper": config.GOALKEEPER_ATTRIBUTES},
             "positionWeights": config.POSITION_WEIGHTS,
             "leagues": self.leagues,
-            "clubs": [{k: v for k, v in c.items() if v is not None} for c in self.clubs],
+            "facilityKeys": config.FACILITIES,
+            "facilityMaxLevel": config.FACILITY_MAX_LEVEL,
+            "staffRoles": {role: {"min": low, "max": high} for role, (low, high) in config.STAFF_ROLES.items()},
+            "clubs": [{k: v for k, v in c.items() if v is not None and k != "eaName"} for c in self.clubs],
             "players": [{k: p[k] for k in keys if p.get(k) is not None} for p in self.players],
         }
+
+
+_GENERIC_TOKENS = {"kv", "ksv", "krc", "kaa", "kvc", "rsc", "vv", "royal", "royale", "fc", "cf", "sc", "ac", "afc", "fk", "sk", "sv", "rc", "cd", "ud", "sd", "rcd", "ssc", "as", "us", "vfl", "vfb", "tsg", "bsc", "club", "de", "futbol", "football", "calcio", "kulubu", "1893", "1909", "1907", "04", "05", "09"}
+
+
+def _club_key(name: str) -> str:
+    return " ".join(t for t in normalize(name).split() if t not in _GENERIC_TOKENS)
+
+
+def _club_similarity(names: set[str], candidates: tuple[str, str]) -> float:
+    best = 0.0
+    for name in names:
+        for candidate in candidates:
+            a, b = _club_key(name), _club_key(candidate)
+            if not a or not b:
+                continue
+            score = SequenceMatcher(None, a, b).ratio()
+            if a == b:
+                score = 1.0
+            elif a in b or b in a:
+                score = max(score, 0.7 + 0.25 * min(len(a), len(b)) / max(len(a), len(b)))
+            best = max(best, score)
+    return best
+
+
+def match_managers(clubs: list[dict], rows: list[dict]) -> dict[str, dict]:
+    pairs = []
+    for club in clubs:
+        ea_name = club.get("eaName", club["name"])
+        names = {club["name"], ea_name, config.CLUB_NAME_ALIASES.get(ea_name, ea_name)}
+        for index, row in enumerate(rows):
+            pairs.append((_club_similarity(names, (row["team"], row["title"])), club["id"], index))
+    result, used = {}, set()
+    for score, club_id, index in sorted(pairs, reverse=True):
+        if score < 0.7:
+            break
+        if club_id in result or index in used:
+            continue
+        result[club_id] = rows[index]["manager"]
+        used.add(index)
+    return result
 
 
 def round_money(value: float, step: int | None = None) -> int:
@@ -400,6 +495,9 @@ def main():
     world.fill_squads()
     world.fit_value_model()
     world.finalize_contracts_and_wages()
+    world.club_reputation()
+    world.assign_managers()
+    world.assign_facilities_and_staff()
     world.apply_overrides()
     world.club_reputation()
     world.validate()

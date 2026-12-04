@@ -15,6 +15,8 @@ python3 tools/build_world.py
 | Piyasa değeri, sözleşme | Transfermarkt (doğum tarihi + isim ile eşleştirme) |
 | 1. Lig kadroları, stadyumlar | İngilizce Vikipedi, `2026–27 TFF 1. Lig` ve kulüp sayfaları |
 | 1. Lig özellikleri | Varsa FC 26 kaydı, yoksa mevki profilinden kontrollü rastgele üretim |
+| Teknik direktörler | Vikipedi lig sezon sayfalarındaki "Personnel" tablosu, yoksa kulüp sayfası bilgi kutusu |
+| Tesis ve personel | Kulüp itibarından türetilen başlangıç değerleri |
 | Eksik değerler | Eşleşen oyunculardan öğrenilen değer modeli (reyting, yaş, lig) |
 
 Elle düzeltmeler: `tools/data/overrides.json`
@@ -22,7 +24,8 @@ Elle düzeltmeler: `tools/data/overrides.json`
 ```json
 {
   "players": {"ea231747": {"value": 90000000, "attributes": {"pace": 20}}},
-  "clubs": {"corum": {"stadium": "Çorum Şehir Stadyumu"}},
+  "clubs": {"corum": {"stadium": "Çorum Şehir Stadyumu", "facilities": {"youth": 3}}},
+  "managers": {"malmo-ff": {"name": "Örnek Hoca", "nationality": "Sweden"}},
   "removePlayers": ["w-bursaspor-ornek-oyuncu"],
   "addPlayers": []
 }

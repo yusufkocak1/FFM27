@@ -140,3 +140,86 @@ def squad(wikitext: str) -> list[dict]:
             "nat": (args.get("nat") or args.get("uyruk") or args.get("ülke") or "").upper(),
         })
     return players
+
+
+_FLAG = re.compile(r"\{\{\s*(?:#invoke:flag\|(?:fb)?icon|flagicon|fbicon|fb|flag icon)\s*\|\s*([A-Z]{3})[^}]*\}\}", re.I)
+_WRAPPERS = re.compile(r"\{\{\s*(?:nobreak|nowrap|nobr)\s*\|", re.I)
+
+
+def _unwrap_inline(text: str) -> str:
+    text = re.sub(r"\{\{\s*ill\s*\|([^|}]+)[^}]*\}\}", r"[[\1]]", text, flags=re.I)
+    return re.sub(r"\{\{\s*(?:#invoke:sort\|)?sort\|[^|}]*\|(.*?)\}\}", r"\1", text, flags=re.I)
+
+
+def _unwrap(text: str) -> str:
+    text = re.sub(r"<ref.*?(</ref>|/>)", "", text, flags=re.S)
+    text = re.sub(r"<ref[^>]*>.*", "", text, flags=re.S)
+    text = _WRAPPERS.sub("", text)
+    text = re.sub(r"\{\{\s*sortname\s*\|([^|}]+)\|([^|}]+)[^}]*\}\}", r"\1 \2", text, flags=re.I)
+    text = re.sub(r"\{\{\s*ill\s*\|([^|}]+)[^}]*\}\}", r"\1", text, flags=re.I)
+    text = re.sub(r"\{\{\s*#invoke:sort\|sort\|[^|]*\|(.*?)\}\}", r"\1", text, flags=re.I)
+    text = re.sub(r"\{\{\s*sort\|[^|]*\|(.*?)\}\}", r"\1", text, flags=re.I)
+    text = re.sub(r'^\s*(?:data-sort-value|style|align|class)\s*=\s*"?[^"|]*"?\s*\|', "", text)
+    return text.strip()
+
+
+def _person(cell: str) -> dict | None:
+    cell = _unwrap(cell)
+    flag = _FLAG.search(cell)
+    stripped = _FLAG.sub("", cell).replace("}}", "")
+    link = link_target(stripped)
+    name = link[1] if link else re.sub(r"\{\{.*|'{2,3}", "", stripped)
+    name = re.sub(r"\(.*?\)|\b(caretaker|interim)\b|<br\s*/?>.*", "", name, flags=re.I)
+    name = re.sub(r"\s+", " ", name).strip(" ,;")
+    if not name or name.lower() in {"vacant", "tba", "none"}:
+        return None
+    return {"name": name, "nat": flag.group(1).upper() if flag else None}
+
+
+def personnel(wikitext: str) -> list[dict]:
+    heading = re.search(r"^=+\s*Personnel[^=\n]*=+\s*$", wikitext, re.M)
+    if not heading:
+        return []
+    table_start = wikitext.find("{|", heading.end())
+    table = _unwrap_inline(wikitext[table_start:wikitext.find("\n|}", table_start)])
+    headers = [re.sub(r"^.*\|", "", h).strip().lower() for h in re.findall(r"^\s*!(.*)$", table, re.M)]
+    manager_column = next((i for i, h in enumerate(headers) if ("manager" in h or "head coach" in h) and "outgoing" not in h), None)
+    if manager_column is None:
+        return []
+    result = []
+    for row in re.split(r"\n\|-[^\n]*", table)[1:]:
+        if row.lstrip().startswith("!"):
+            continue
+        cells = [c for c in re.split(r"\n\s*\||\|\|", "\n" + row.strip()) if c.strip()]
+        if len(cells) <= manager_column:
+            continue
+        team_cell = _unwrap(cells[0]).replace("}}", "")
+        link = link_target(team_cell)
+        team = link[1] if link else re.sub(r"\{\{.*?\}\}|'{2,3}", "", team_cell).strip()
+        manager = _person(cells[manager_column])
+        if team and manager:
+            result.append({"team": team, "title": link[0] if link else team, "manager": manager})
+    return result
+
+
+def infobox_manager(wikitext: str) -> dict | None:
+    match = re.search(r"^\s*\|\s*(?:manager|head_coach|coach)\s*=\s*([^\n]*)", wikitext, re.M | re.I)
+    return _person(match.group(1)) if match else None
+
+
+def table_links(wikitext: str, heading_pattern: str) -> list[str]:
+    heading = re.search(rf"^=+\s*{heading_pattern}[^=\n]*=+\s*$", wikitext, re.M | re.I)
+    if not heading:
+        return []
+    table_start = wikitext.find("{|", heading.end())
+    table = _unwrap_inline(wikitext[table_start:wikitext.find("\n|}", table_start)])
+    titles = []
+    for row in re.split(r"\n\|-[^\n]*", table)[1:]:
+        cells = [c for c in re.split(r"\n\s*\||\|\|", "\n" + row.strip()) if c.strip() and not c.strip().startswith("!")]
+        for cell in cells:
+            link = link_target(_unwrap(cell))
+            if link:
+                if link[0] not in titles:
+                    titles.append(link[0])
+                break
+    return titles

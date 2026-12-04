@@ -20,6 +20,33 @@ TRANSFERMARKT_URL = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/{n
 TRANSFERMARKT_FILES = ["players", "clubs", "competitions"]
 
 TFF1_WIKI_PAGE = "2026–27 TFF 1. Lig"
+LEAGUE_WIKI_PAGES = {
+    "tr1": "2026–27 Süper Lig", "tr2": "2026–27 TFF 1. Lig", "en1": "2026–27 Premier League",
+    "es1": "2026–27 La Liga", "it1": "2026–27 Serie A", "de1": "2026–27 Bundesliga", "fr1": "2026–27 Ligue 1",
+    "pt1": "2026–27 Primeira Liga", "nl1": "2026–27 Eredivisie", "be1": "2026–27 Belgian Pro League",
+}
+OTHER_CLUBS_WIKI = {
+    "Celtic": "Celtic F.C.", "Rangers": "Rangers F.C.", "RB Salzburg": "FC Red Bull Salzburg", "SK Sturm Graz": "SK Sturm Graz",
+    "FC Basel 1893": "FC Basel", "BSC Young Boys": "BSC Young Boys", "Slavia Praha": "SK Slavia Prague",
+    "Sparta Praha": "AC Sparta Prague", "Viktoria Plzeň": "FC Viktoria Plzeň", "Dinamo Zagreb": "GNK Dinamo Zagreb",
+    "Olympiacos FC": "Olympiacos F.C.", "Panathinaikos": "Panathinaikos F.C.", "PAOK FC": "PAOK FC",
+    "Shakhtar Donetsk": "FC Shakhtar Donetsk", "Dynamo Kyiv": "FC Dynamo Kyiv", "Ferencvárosi TC": "Ferencvárosi TC",
+    "Qarabağ FK": "Qarabağ FK", "PFC Ludogorets": "PFC Ludogorets Razgrad", "FK Bodø/Glimt": "FK Bodø/Glimt",
+    "Malmö FF": "Malmö FF", "APOEL FC": "APOEL FC", "Lech Poznań": "Lech Poznań", "Legia Warszawa": "Legia Warsaw",
+    "FCSB": "FCSB",
+}
+CLUB_NAME_ALIASES = {
+    "Man Utd": "Manchester United", "Man City": "Manchester City", "Spurs": "Tottenham Hotspur", "Paris SG": "Paris Saint-Germain",
+    "Nott'm Forest": "Nottingham Forest", "Wolves": "Wolverhampton Wanderers", "OM": "Marseille", "OL": "Lyon",
+    "Atlético de Madrid": "Atlético Madrid", "Athletic Club": "Athletic Bilbao", "Inter": "Inter Milan", "Milan": "AC Milan",
+    "Lazio": "Lazio", "Roma": "Roma", "Leverkusen": "Bayer Leverkusen", "M'gladbach": "Borussia Mönchengladbach",
+    "R. Union St.-G.": "Union Saint-Gilloise", "Sp. Charleroi": "Charleroi", "STVV": "Sint-Truiden",
+    "OH Leuven": "Oud-Heverlee Leuven", "R. Racing Club": "Racing Santander",
+    "Milano FC": "AC Milan", "Lombardia FC": "Inter Milan", "Bergamo Calcio": "Atalanta", "Latium": "Lazio",
+}
+CLUB_DISPLAY_NAMES = {
+    "Milano FC": "AC Milan", "Lombardia FC": "Inter", "Bergamo Calcio": "Atalanta", "Latium": "Lazio",
+}
 
 LEAGUES = [
     {"id": "tr1", "name": "Süper Lig", "country": "Türkiye", "tier": 1, "playable": True, "source": "ea", "eaLeague": "Trendyol Süper Lig", "tmCompetition": "TR1", "wageFloor": 4000},
@@ -100,3 +127,14 @@ EA_SCALE_HIGH = 95
 TFF1_LEVEL_BELOW_SUPER_LIG = 1.0
 GENERATED_ATTRIBUTE_SPREAD = 1.6
 GENERATED_PLAYER_SPREAD = 1.1
+
+FACILITIES = ["training", "youth", "medical", "analysis", "scouting"]
+FACILITY_MAX_LEVEL = 5
+STAFF_ROLES = {
+    "coaches": (2, 8),
+    "goalkeepingCoaches": (1, 2),
+    "fitnessCoaches": (1, 3),
+    "analysts": (0, 4),
+    "scouts": (1, 8),
+    "physios": (1, 4),
+}

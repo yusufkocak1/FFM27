@@ -66,11 +66,37 @@ Sezon sonu: küme düşme/çıkma, yaşlanma ve gelişim, emeklilik, yeni genç 
 - Kart ve sakatlık: düşük olasılıklı olaylar
 - Arka plan maçları için aynı mantığın tek adımlı hızlı versiyonu
 
+## Kulüp gelişimi: tesisler ve personel
+Her kulübün bir teknik direktörü (gerçek isim, Vikipedi), 5 tesisi ve personel kadrosu vardır. Başlangıç değerleri kulübün büyüklüğünden türetilir (`world.json` içinde `facilities`, `staff`). Oyuncu kulübü devraldığında eski teknik direktörün yerini alır; diğer kulüplerin hocaları kovulma/teklif döngüsünde yer değiştirir.
+
+**Tesisler (seviye 1–5).** Yükseltme yönetimden bütçe onayı ister, bir maliyeti ve tamamlanma süresi (hafta) vardır, her seviye haftalık bakım gideri ekler.
+
+| Tesis | Etkisi |
+|---|---|
+| Antrenman tesisi | Oyuncu gelişim hızı, yaşlı oyuncularda düşüşün yavaşlaması |
+| Altyapı akademisi | Sezon sonu gelen genç oyuncuların sayısı ve kalitesi |
+| Sağlık merkezi | Sakatlık olasılığı ve iyileşme süresi |
+| Analiz departmanı | Maç öncesi rakip raporu, taktik çarpanına küçük bonus |
+| Gözlem ağı | Transfer listesinde özelliklerin ne kadar net görüneceği, yurt dışından oyuncu keşfi |
+
+**Personel (sayı).** Her rol için en az/en çok sayı vardır (`staffRoles`); her personel haftalık maaş alır. Üst sınırı ilgili tesisin seviyesi belirler (ör. 1. seviye antrenman tesisinde en çok 3 antrenör).
+
+| Rol | Etkisi |
+|---|---|
+| Antrenör | Saha oyuncularının gelişim hızı (antrenman tesisiyle çarpılır) |
+| Kaleci antrenörü | Kalecilerin gelişimi |
+| Kondisyoner | Maç içi yorulma, sakatlık riski |
+| Analist | Analiz departmanının etkisini artırır |
+| Gözlemci | Gözlem ağının etkisini artırır, aynı anda izlenebilecek oyuncu sayısı |
+| Fizyoterapist | İyileşme süresi |
+
+Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk yatırımda kulübü bir üst seviyeye taşır.
+
 ## Aşamalar
 1. **Veri hattı**: veri setlerini incele, Python scripti, `world.json`
 2. **Çekirdek (UI yok)**: Dart modelleri, fikstür üretici, maç motoru, lig tablosu, testler
 3. **Şampiyonlar Ligi**: kura, lig aşaması, eleme ağacı
 4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir
-5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler
+5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı
 6. **Kayıt / yükleme ve cila**: Türkiye Kupası, Avrupa Ligi, istatistik ekranları
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak
