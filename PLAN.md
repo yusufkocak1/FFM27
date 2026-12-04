@@ -39,7 +39,10 @@ Python scripti bu kaynakları birleştirir ve `assets/data/world.json` üretir. 
 
 ## Oyun döngüsü (bir hafta)
 1. Kadro / diziliş / taktik (Hücum–Dengeli–Defans)
-2. Maç: dakika dakika akan skor ve olay metni, devre arası ve maç içi değişiklik
+2. Maç (saha görseli yok, sadece metin). İki mod:
+   - **İzle**: dakika dakika akan skor ve olay metni, hız ayarı, devre arası ve maç içi değişiklik
+   - **Hızlı sonuç**: maç anında simüle edilir, skor ve golcüler direkt gösterilir
+   - Varsayılan mod ayarlardan seçilir, her maç öncesi de değiştirilebilir
 3. Diğer tüm maçlar (tüm ligler + Avrupa) anında simüle edilir
 4. Tablo, fikstür, gol krallığı güncellenir
 5. Transfer penceresiyse: teklif ver / al / sat
