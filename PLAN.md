@@ -107,7 +107,7 @@ Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk ya
 1. **Veri hattı**: veri setlerini incele, Python scripti, `world.json`
 2. **Çekirdek (UI yok)**: Dart modelleri, fikstür üretici, maç motoru, lig tablosu, testler
 3. **Avrupa kupaları**: Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi; eleme turu, kura, lig aşaması, eleme ağacı, katsayılar ✅
-4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir
+4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir ✅
 5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı
 6. **Kayıt / yükleme ve cila**: Türkiye Kupası, istatistik ekranları
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak

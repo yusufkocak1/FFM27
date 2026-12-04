@@ -1,0 +1,442 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:ffm_core/ffm_core.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../game/format.dart';
+import '../game/game_controller.dart';
+
+class MatchScreen extends StatefulWidget {
+  const MatchScreen({super.key, required this.match, required this.controller, required this.mode});
+
+  final UserMatch match;
+  final GameController controller;
+  final MatchMode mode;
+
+  @override
+  State<MatchScreen> createState() => _MatchScreenState();
+}
+
+class _MatchScreenState extends State<MatchScreen> {
+  static const speeds = [Duration(milliseconds: 700), Duration(milliseconds: 250), Duration(milliseconds: 60)];
+
+  late final Career career = widget.controller.career!;
+  late final World world = career.world;
+  late final MatchSimulation sim;
+  late final Commentary commentary;
+  late final Side userSide = widget.match.userIsHome ? Side.home : Side.away;
+  final List<(MatchEvent, String)> feed = [];
+  Timer? timer;
+  int speed = 0;
+  bool paused = true;
+  bool started = false;
+  MatchResult? result;
+
+  String get homeName => clubName(world, widget.match.request.homeClubId);
+  String get awayName => clubName(world, widget.match.request.awayClubId);
+
+  @override
+  void initState() {
+    super.initState();
+    final request = widget.match.request;
+    final random = Random();
+    sim = MatchSimulation(
+      homeClubId: request.homeClubId,
+      awayClubId: request.awayClubId,
+      homeLineup: request.homeLineup,
+      awayLineup: request.awayLineup,
+      weights: world.weights,
+      random: random,
+      homeAiControlled: !widget.match.userIsHome,
+      awayAiControlled: widget.match.userIsHome,
+      neutralVenue: request.neutralVenue,
+      knockout: request.knockout,
+    );
+    commentary = Commentary(homeName: homeName, awayName: awayName, random: random);
+    if (widget.mode == MatchMode.quick) {
+      result = career.quickPlay(widget.match);
+      started = true;
+    }
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  void _play() {
+    started = true;
+    paused = false;
+    timer?.cancel();
+    timer = Timer.periodic(speeds[speed], (_) => _tick());
+    setState(() {});
+  }
+
+  void _pause() {
+    timer?.cancel();
+    setState(() => paused = true);
+  }
+
+  bool _tick({bool render = true}) {
+    if (sim.isFinished) {
+      _finish();
+      return false;
+    }
+    var stop = false;
+    for (final event in sim.step()) {
+      final withScore = event.isGoal || event.type == MatchEventType.halfTime || event.type == MatchEventType.fullTime;
+      feed.add((
+        event,
+        commentary.describe(event, homeGoals: withScore ? sim.homeGoals : null, awayGoals: sim.awayGoals),
+      ));
+      if (event.type == MatchEventType.halfTime || event.type == MatchEventType.extraTimeStart) stop = true;
+      if (event.type == MatchEventType.injury && event.side == userSide) stop = true;
+    }
+    if (sim.isFinished) {
+      _finish();
+    } else if (stop && render) {
+      _pause();
+    }
+    if (render && mounted) setState(() {});
+    return !stop;
+  }
+
+  void _skipToEnd() {
+    timer?.cancel();
+    while (!sim.isFinished) {
+      _tick(render: false);
+    }
+    _finish();
+    setState(() {});
+  }
+
+  void _finish() {
+    timer?.cancel();
+    paused = true;
+    result ??= sim.result();
+  }
+
+  Future<void> _continue() async {
+    final navigator = Navigator.of(context);
+    await widget.controller.finishMatch(result!);
+    navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: result != null && widget.mode == MatchMode.quick || !started,
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.match.label), automaticallyImplyLeading: !started || result != null),
+        body: widget.mode == MatchMode.quick ? _quickResult(context) : _watch(context),
+      ),
+    );
+  }
+
+  Widget _scoreboard(BuildContext context, {required int home, required int away, String? clock, String? extra}) {
+    final theme = Theme.of(context);
+    return Container(
+      color: theme.colorScheme.surfaceContainerHigh,
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(homeName, textAlign: TextAlign.right, style: theme.textTheme.titleMedium),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text(
+                  '$home - $away',
+                  style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+              Expanded(child: Text(awayName, style: theme.textTheme.titleMedium)),
+            ],
+          ),
+          if (clock != null) Text(clock, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
+          if (extra != null) Text(extra, style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+
+  Widget _quickResult(BuildContext context) {
+    final r = result!;
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        _scoreboard(
+          context,
+          home: r.homeGoals,
+          away: r.awayGoals,
+          clock: r.wentToPenalties
+              ? 'Penaltılar ${r.homePenalties}-${r.awayPenalties}'
+              : (r.extraTime ? 'Uzatmalar sonunda' : 'Maç sonu'),
+        ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text('Goller', style: theme.textTheme.titleMedium),
+              if (r.goals.isEmpty) const Text('Gol yok.'),
+              for (final goal in r.goals)
+                ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.sports_soccer),
+                  title: Text(
+                    '${goal.clock} ${goal.player?.name ?? ''}${goal.type == MatchEventType.penaltyGoal ? ' (pen.)' : ''}',
+                  ),
+                  subtitle: Text(goal.side == Side.home ? homeName : awayName),
+                ),
+              if (r.redCards.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('Kırmızı kart', style: theme.textTheme.titleMedium),
+                for (final p in r.redCards) Text(p.name),
+              ],
+              if (r.injuries.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('Sakatlıklar', style: theme.textTheme.titleMedium),
+                for (final injury in r.injuries) Text('${injury.player.name} · ${injury.weeks} hafta'),
+              ],
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _continue, child: const Text('Devam')),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _watch(BuildContext context) {
+    final theme = Theme.of(context);
+    final finished = result != null;
+    final h = sim.home.stats, a = sim.away.stats;
+    final possessionTotal = h.possessionMinutes + a.possessionMinutes;
+    final possession = possessionTotal == 0 ? 50 : (100 * h.possessionMinutes / possessionTotal).round();
+    final clock = !started
+        ? 'Başlama vuruşu bekleniyor'
+        : finished
+        ? (result!.wentToPenalties
+              ? 'Maç sonu · Penaltılar ${result!.homePenalties}-${result!.awayPenalties}'
+              : 'Maç sonu')
+        : "${sim.minute}'";
+    return Column(
+      children: [
+        _scoreboard(
+          context,
+          home: sim.homeGoals,
+          away: sim.awayGoals,
+          clock: clock,
+          extra:
+              'Şut ${h.shots}(${h.shotsOnTarget}) - ${a.shots}(${a.shotsOnTarget}) · Topla oynama %$possession - %${100 - possession}',
+        ),
+        Expanded(
+          child: feed.isEmpty
+              ? _lineups(context)
+              : ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  itemCount: feed.length,
+                  itemBuilder: (context, index) {
+                    final (event, text) = feed[feed.length - 1 - index];
+                    return _EventLine(event: event, text: text, userSide: userSide);
+                  },
+                ),
+        ),
+        if (!finished) _controls(context),
+        if (finished)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(onPressed: _continue, child: const Text('Devam')),
+            ),
+          ),
+        if (!finished && paused && started)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text('Duraklatıldı · değişiklik ve taktik ayarı yapabilirsin', style: theme.textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+
+  Widget _lineups(BuildContext context) {
+    final request = widget.match.request;
+    final theme = Theme.of(context);
+    Widget column(Lineup lineup, String name) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$name (${lineup.formation.name})', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          for (final slot in lineup.starters)
+            Text(
+              '${positionLabels[slot.position]} ${slot.player.name}',
+              style: theme.textTheme.bodySmall,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
+      ),
+    );
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          column(request.homeLineup, homeName),
+          const SizedBox(width: 12),
+          column(request.awayLineup, awayName),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(BuildContext context) {
+    final own = sim.side(userSide);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          FilledButton.icon(
+            onPressed: paused ? _play : _pause,
+            icon: Icon(paused ? Icons.play_arrow : Icons.pause),
+            label: Text(!started ? 'Başlat' : (paused ? 'Devam' : 'Durdur')),
+          ),
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(value: 0, label: Text('1x')),
+              ButtonSegment(value: 1, label: Text('3x')),
+              ButtonSegment(value: 2, label: Text('10x')),
+            ],
+            selected: {speed},
+            onSelectionChanged: (value) {
+              speed = value.first;
+              if (!paused) _play();
+              setState(() {});
+            },
+          ),
+          OutlinedButton(
+            onPressed: own.canSubstitute ? () => _substitute(context) : null,
+            child: Text('Değişiklik (${own.substitutionLimit - own.substitutionsUsed})'),
+          ),
+          PopupMenuButton<Tactic>(
+            initialValue: own.tactic,
+            onSelected: (tactic) => setState(() => sim.setTactic(userSide, tactic)),
+            itemBuilder: (_) => [for (final t in Tactic.values) PopupMenuItem(value: t, child: Text(tacticLabels[t]!))],
+            child: Chip(label: Text('Taktik: ${tacticLabels[own.tactic]}')),
+          ),
+          TextButton(onPressed: _skipToEnd, child: const Text('Sonuca git')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _substitute(BuildContext context) async {
+    final wasRunning = !paused;
+    _pause();
+    final own = sim.side(userSide);
+    final out = await showModalBottomSheet<Player>(
+      context: context,
+      builder: (context) => ListView(
+        children: [
+          const ListTile(title: Text('Çıkacak oyuncu')),
+          for (final (position, player) in own.onPitch)
+            ListTile(
+              leading: Text(positionLabels[position]!),
+              title: Text(player.name),
+              trailing: Text(playerRating(world, player, position).toStringAsFixed(1)),
+              onTap: () => Navigator.pop(context, player),
+            ),
+        ],
+      ),
+    );
+    if (out == null || !context.mounted) return;
+    final position = own.onPitch.firstWhere((e) => e.$2 == out).$1;
+    final incoming = await showModalBottomSheet<Player>(
+      context: context,
+      builder: (context) => ListView(
+        children: [
+          ListTile(title: Text('${out.name} yerine (${positionLabels[position]})')),
+          for (final player
+              in own.availableBench.toList()
+                ..sort((a, b) => playerRating(world, b, position).compareTo(playerRating(world, a, position))))
+            ListTile(
+              leading: Text(positionLabels[player.primaryPosition]!),
+              title: Text(player.name),
+              trailing: Text(playerRating(world, player, position).toStringAsFixed(1)),
+              onTap: () => Navigator.pop(context, player),
+            ),
+        ],
+      ),
+    );
+    if (incoming == null) return;
+    sim.substitute(userSide, out, incoming);
+    feed.add((sim.events.last, commentary.describe(sim.events.last)));
+    setState(() {});
+    if (wasRunning) _play();
+  }
+}
+
+class _EventLine extends StatelessWidget {
+  const _EventLine({required this.event, required this.text, required this.userSide});
+
+  final MatchEvent event;
+  final String text;
+  final Side userSide;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final important =
+        event.isGoal ||
+        event.type == MatchEventType.redCard ||
+        event.type == MatchEventType.halfTime ||
+        event.type == MatchEventType.fullTime;
+    final icon = switch (event.type) {
+      MatchEventType.goal || MatchEventType.penaltyGoal || MatchEventType.shootoutGoal => Icons.sports_soccer,
+      MatchEventType.yellowCard => Icons.rectangle,
+      MatchEventType.redCard => Icons.rectangle,
+      MatchEventType.injury => Icons.healing,
+      MatchEventType.substitution => Icons.swap_vert,
+      MatchEventType.save => Icons.back_hand,
+      _ => null,
+    };
+    final iconColor = switch (event.type) {
+      MatchEventType.yellowCard => const Color(0xFFFBC02D),
+      MatchEventType.redCard => const Color(0xFFD32F2F),
+      _ => event.side == userSide ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 24, child: icon == null ? null : Icon(icon, size: 16, color: iconColor)),
+          Expanded(
+            child: Text(
+              text,
+              style: important
+                  ? theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)
+                  : theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
