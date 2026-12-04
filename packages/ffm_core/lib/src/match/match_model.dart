@@ -40,20 +40,44 @@ class MatchModel {
   static const _tacticConceded = {Tactic.attacking: 1.12, Tactic.balanced: 1.0, Tactic.defensive: 0.86};
 
   static const _shooterWeight = {
-    Position.st: 3.4, Position.w: 2.5, Position.am: 2.4, Position.cm: 1.4,
-    Position.dm: 0.7, Position.fb: 0.6, Position.cb: 0.6, Position.gk: 0.0,
+    Position.st: 3.4,
+    Position.w: 2.5,
+    Position.am: 2.4,
+    Position.cm: 1.4,
+    Position.dm: 0.7,
+    Position.fb: 0.6,
+    Position.cb: 0.6,
+    Position.gk: 0.0,
   };
   static const _headerWeight = {
-    Position.st: 4.0, Position.w: 1.0, Position.am: 1.0, Position.cm: 1.0,
-    Position.dm: 1.0, Position.fb: 0.6, Position.cb: 2.5, Position.gk: 0.0,
+    Position.st: 4.0,
+    Position.w: 1.0,
+    Position.am: 1.0,
+    Position.cm: 1.0,
+    Position.dm: 1.0,
+    Position.fb: 0.6,
+    Position.cb: 2.5,
+    Position.gk: 0.0,
   };
   static const _assistWeight = {
-    Position.am: 3.0, Position.w: 3.0, Position.cm: 2.0, Position.st: 1.5,
-    Position.fb: 1.5, Position.dm: 1.0, Position.cb: 0.3, Position.gk: 0.05,
+    Position.am: 3.0,
+    Position.w: 3.0,
+    Position.cm: 2.0,
+    Position.st: 1.5,
+    Position.fb: 1.5,
+    Position.dm: 1.0,
+    Position.cb: 0.3,
+    Position.gk: 0.05,
   };
   static const _cardWeight = {
-    Position.cb: 2.0, Position.dm: 2.2, Position.fb: 1.6, Position.cm: 1.4,
-    Position.am: 0.9, Position.w: 0.8, Position.st: 0.9, Position.gk: 0.2,
+    Position.cb: 2.0,
+    Position.dm: 2.2,
+    Position.fb: 1.6,
+    Position.cm: 1.4,
+    Position.am: 0.9,
+    Position.w: 0.8,
+    Position.st: 0.9,
+    Position.gk: 0.2,
   };
 
   static double shotRate(TeamStrength own, TeamStrength opponent, Tactic ownTactic, Tactic opponentTactic, {required bool home}) {
@@ -144,6 +168,36 @@ class MatchModel {
     if (roll < 0.85) return 3 + random.nextInt(2);
     if (roll < 0.96) return 5 + random.nextInt(4);
     return 10 + random.nextInt(15);
+  }
+
+  static List<Player> penaltyOrder(Iterable<(Position, Player)> onPitch) {
+    final players = [for (final (_, p) in onPitch) p]..sort((a, b) {
+        if (a.isGoalkeeper != b.isGoalkeeper) return a.isGoalkeeper ? 1 : -1;
+        return shooterSkill(b, ShotKind.penalty).compareTo(shooterSkill(a, ShotKind.penalty));
+      });
+    return players;
+  }
+
+  static List<(Side, Player, bool)> shootout(List<Player> homeTakers, List<Player> awayTakers, Player? homeKeeper, Player? awayKeeper, Random random) {
+    final kicks = <(Side, Player, bool)>[];
+    var home = 0, away = 0;
+    for (var round = 0;; round++) {
+      for (final side in Side.values) {
+        final takers = side == Side.home ? homeTakers : awayTakers;
+        if (takers.isEmpty) continue;
+        final taker = takers[round % takers.length];
+        final keeper = side == Side.home ? awayKeeper : homeKeeper;
+        final scored = random.nextDouble() < conversion(taker, keeper, ShotKind.penalty);
+        if (scored) side == Side.home ? home++ : away++;
+        kicks.add((side, taker, scored));
+        if (round < 5) {
+          final homeLeft = 5 - round - 1;
+          final awayLeft = side == Side.home ? 5 - round : 5 - round - 1;
+          if (home > away + awayLeft || away > home + homeLeft) return kicks;
+        }
+      }
+      if (round >= 4 && home != away) return kicks;
+    }
   }
 
   static Player? _weighted(List<(Position, Player)> items, Random random, double Function(Position, Player) weight) {

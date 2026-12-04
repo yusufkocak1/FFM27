@@ -15,6 +15,11 @@ enum MatchEventType {
   injury,
   substitution,
   tacticChange,
+  extraTimeStart,
+  extraTimeHalfTime,
+  penaltyShootoutStart,
+  shootoutGoal,
+  shootoutMiss,
 }
 
 enum ShotKind { closeRange, header, longShot, oneOnOne, penalty }

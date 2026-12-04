@@ -75,16 +75,29 @@ class World:
                 rows = [{"team": t, "title": t, "manager": wiki.infobox_manager(club_pages[t]["wikitext"])} for t in club_titles if t in club_pages]
             self.wiki_managers[league_id] = [r for r in rows if r["manager"]]
         pool_pages = wiki.fetch_pages("en", list(config.OTHER_CLUBS_WIKI.values()), cache, "other_clubs")
-        self.wiki_managers["other"] = [
+        rows = [
             {"team": ea_name, "title": title, "manager": wiki.infobox_manager(pool_pages[title]["wikitext"])}
             for ea_name, title in config.OTHER_CLUBS_WIKI.items() if title in pool_pages
         ]
-        self.wiki_managers["other"] = [r for r in self.wiki_managers["other"] if r["manager"]]
+        pool_league_pages = wiki.fetch_pages("en", [page for _, _, page in config.POOL_COUNTRIES.values()], cache, "pool_leagues")
+        for _, _, page in config.POOL_COUNTRIES.values():
+            if page in pool_league_pages:
+                rows.extend(wiki.personnel(pool_league_pages[page]["wikitext"]))
+        self.wiki_managers["other"] = [r for r in rows if r["manager"]]
 
     def match_transfermarkt(self):
         recent = self.tm_players[self.tm_players["last_season"] >= season_year() - 2]
         self.ea_tm = matching.by_birth_date(self.ea, recent)
         self.report["eaTransfermarktMatches"] = f"{len(self.ea_tm)}/{len(self.ea)}"
+
+    def pool_clubs(self) -> dict[str, str]:
+        clubs = {}
+        for country, (ea_league, count, _) in config.POOL_COUNTRIES.items():
+            frame = self.ea[self.ea["league"] == ea_league]
+            strength = frame.groupby("club")["overall"].apply(lambda s: s.nlargest(16).mean()).sort_values(ascending=False)
+            for club in strength.index[:count]:
+                clubs[club] = country
+        return clubs
 
     def club_meta_from_tm(self, player_indices: list[int]) -> dict:
         votes = Counter(self.tm_players.loc[self.ea_tm[i], "current_club_id"] for i in player_indices if i in self.ea_tm)
@@ -490,8 +503,7 @@ def main():
             world.add_ea_league(league)
         else:
             world.add_tff1(league)
-    pool = {club: country for country, clubs in config.OTHER_CLUBS.items() for club in clubs}
-    world.add_ea_league(config.OTHER_CLUBS_LEAGUE, pool)
+    world.add_ea_league(config.OTHER_CLUBS_LEAGUE, world.pool_clubs())
     world.fill_squads()
     world.fit_value_model()
     world.finalize_contracts_and_wages()

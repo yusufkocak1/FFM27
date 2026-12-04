@@ -1,4 +1,5 @@
 import '../model/player.dart';
+import '../team/lineup.dart';
 import 'match_event.dart';
 
 class SideStats {
@@ -17,6 +18,35 @@ class Injury {
   final int weeks;
 }
 
+class KnockoutContext {
+  const KnockoutContext({this.homeCarry = 0, this.awayCarry = 0});
+
+  final int homeCarry;
+  final int awayCarry;
+
+  bool isLevel(int homeGoals, int awayGoals) => homeGoals + homeCarry == awayGoals + awayCarry;
+}
+
+class MatchRequest {
+  const MatchRequest({
+    required this.homeClubId,
+    required this.awayClubId,
+    required this.homeLineup,
+    required this.awayLineup,
+    this.knockout,
+    this.neutralVenue = false,
+    this.competition,
+  });
+
+  final String homeClubId;
+  final String awayClubId;
+  final Lineup homeLineup;
+  final Lineup awayLineup;
+  final KnockoutContext? knockout;
+  final bool neutralVenue;
+  final String? competition;
+}
+
 class MatchResult {
   MatchResult({
     required this.homeClubId,
@@ -31,6 +61,9 @@ class MatchResult {
     this.events = const [],
     this.home,
     this.away,
+    this.extraTime = false,
+    this.homePenalties,
+    this.awayPenalties,
   });
 
   final String homeClubId;
@@ -45,7 +78,15 @@ class MatchResult {
   final List<MatchEvent> events;
   final SideStats? home;
   final SideStats? away;
+  final bool extraTime;
+  final int? homePenalties;
+  final int? awayPenalties;
+
+  bool get wentToPenalties => homePenalties != null;
+
+  String? get penaltyWinnerClubId => homePenalties == null ? null : (homePenalties! > awayPenalties! ? homeClubId : awayClubId);
 
   @override
-  String toString() => '$homeClubId $homeGoals-$awayGoals $awayClubId';
+  String toString() =>
+      '$homeClubId $homeGoals-$awayGoals $awayClubId${extraTime ? ' (uz.)' : ''}${wentToPenalties ? ' (pen. $homePenalties-$awayPenalties)' : ''}';
 }

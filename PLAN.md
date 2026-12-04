@@ -20,10 +20,20 @@ Basit, hızlı oynanan bir futbol menajerlik oyunu. Kişisel kullanım, reklams�
 İleride simüle liglerin de oynanabilir yapılması sadece bir bayrak değişikliği olacak (`playable: true`). Kovulup yurt dışından teklif alma da böyle mümkün hale gelir.
 
 ## Avrupa kupaları
-- **Şampiyonlar Ligi**, güncel format: 36 takımlı lig aşaması (her takım 8 maç), 9–24 arası play-off, sonra son 16'dan finale tek maç/çift maç eleme.
-- Katılımcılar her sezon, önceki sezonun lig sıralamalarından belirlenir (ülke kotaları sabit tablo).
-- Kapsam dışındaki ülkelerden gelen takımlar için küçük bir "diğer kulüpler" havuzu tutulur (ör. Celtic, Salzburg, Kızılyıldız).
-- Sonraki aşamada Avrupa Ligi ve Konferans Ligi aynı motorla eklenir.
+Üç kupa da 2024 sonrası UEFA formatıyla oynanır (`packages/ffm_core/lib/src/europe`):
+
+| | Şampiyonlar Ligi | Avrupa Ligi | Konferans Ligi |
+|---|---|---|---|
+| Lig aşaması | 36 takım, 4 torba, her torbadan 2 rakip, 8 maç | 36 takım, 4 torba, 8 maç | 36 takım, 6 torba, her torbadan 1 rakip, 6 maç |
+| Eleme turu (çift maç) | kaybeden Avrupa Ligi'ne düşer | kaybeden Konferans Ligi'ne düşer | kaybeden elenir |
+
+- **Katılım**: 5 yıllık ülke katsayısı sıralamasına göre kontenjan tablosu (`UefaRules.accessLists`); kupa sahipleri (ŞL ve AL şampiyonu ŞL'ye, KL şampiyonu AL'ye), 2 Avrupa performans kontenjanı, ülke başına en fazla 7 kulüp.
+- **Kura**: aynı ülkeden rakip yok, bir ülkeden en fazla 2 rakip, 4 iç saha / 4 deplasman, üst üste 3 iç saha veya deplasman yok. Fikstür şablonu `tools/league_phase_template.py` ile üretilir; kura kulüpleri şablon yuvalarına ülke kısıtlarını sağlayacak şekilde yerleştirir.
+- **Sıralama ölçütleri**: puan, averaj, atılan gol, deplasman golü, galibiyet, deplasman galibiyeti, rakiplerin puanı/averajı/golü, disiplin puanı, kulüp katsayısı.
+- **Eleme ağacı**: ilk 8 son 16'ya, 9–24 play-off'a ((9/10–23/24), (11/12–21/22) …). 1-2, 3-4, 5-6, 7-8 farklı yarılarda; üst sıradaki kulüp rövanşı evinde oynar. Deplasman golü yok, uzatma ve penaltı var; final tarafsız sahada tek maç.
+- **Kartlar**: 3 sarı = 1 maç ceza; sarılar eleme turundan ve çeyrek finalden sonra silinir. Kırmızı kart ayrıca ceza getirir.
+- **Para ve katsayı**: katılım, galibiyet/beraberlik ve tur primleri (yaklaşık rakamlar); galibiyet 2, beraberlik 1 katsayı puanı, tur bonusları. Ülke katsayısı = kulüp puanları / katılımcı sayısı.
+- Sınırlamalar: tek eleme turu var. Havuzda olmayan ülkeler (Danimarka, Sırbistan, İsrail …) yok, bu yüzden sıralamalar gerçekten biraz kayar.
 
 ## Oyuncu verisi
 Temel alanlar: `name, birthDate, position, clubId, nationality, value, wage, contractUntil`
@@ -95,8 +105,8 @@ Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk ya
 ## Aşamalar
 1. **Veri hattı**: veri setlerini incele, Python scripti, `world.json`
 2. **Çekirdek (UI yok)**: Dart modelleri, fikstür üretici, maç motoru, lig tablosu, testler
-3. **Şampiyonlar Ligi**: kura, lig aşaması, eleme ağacı
+3. **Avrupa kupaları**: Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi; eleme turu, kura, lig aşaması, eleme ağacı, katsayılar ✅
 4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir
 5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı
-6. **Kayıt / yükleme ve cila**: Türkiye Kupası, Avrupa Ligi, istatistik ekranları
+6. **Kayıt / yükleme ve cila**: Türkiye Kupası, istatistik ekranları
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak

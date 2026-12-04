@@ -19,6 +19,7 @@ class MatchSideState {
   }
 
   static const maxSubstitutions = 5;
+  int substitutionLimit = maxSubstitutions;
 
   final String clubId;
   final Lineup lineup;
@@ -38,10 +39,9 @@ class MatchSideState {
 
   List<LineupSlot> get slots => lineup.starters;
 
-  Iterable<Player> get availableBench =>
-      lineup.bench.where((p) => !appeared.contains(p));
+  Iterable<Player> get availableBench => lineup.bench.where((p) => !appeared.contains(p));
 
-  bool get canSubstitute => substitutionsUsed < maxSubstitutions && availableBench.isNotEmpty;
+  bool get canSubstitute => substitutionsUsed < substitutionLimit && availableBench.isNotEmpty;
 
   Player? get keeper {
     for (final slot in slots) {
@@ -59,7 +59,7 @@ class MatchSideState {
     final slot = lineup.slotOf(out);
     if (slot == null) throw StateError('$out is not on the pitch');
     if (!availableBench.contains(incoming)) throw StateError('$incoming is not available on the bench');
-    if (substitutionsUsed >= maxSubstitutions) throw StateError('No substitutions left');
+    if (substitutionsUsed >= substitutionLimit) throw StateError('No substitutions left');
     slot.player = incoming;
     appeared.add(incoming);
     substitutedOff.add(out);
@@ -103,6 +103,7 @@ class MatchSimulation {
     bool homeAiControlled = true,
     bool awayAiControlled = true,
     this.neutralVenue = false,
+    this.knockout,
   })  : _random = random,
         home = MatchSideState(homeClubId, homeLineup, weights, aiControlled: homeAiControlled),
         away = MatchSideState(awayClubId, awayLineup, weights, aiControlled: awayAiControlled) {
@@ -129,9 +130,15 @@ class MatchSimulation {
   final MatchSideState home;
   final MatchSideState away;
   final bool neutralVenue;
+  final KnockoutContext? knockout;
   final List<MatchEvent> events = [];
+  bool _extraTime = false;
+  int? _homePenalties;
+  int? _awayPenalties;
   final Map<MatchSideState, List<int>> _plannedSubs = {};
   late final List<(int, int, _Phase)> _ticks;
+
+  bool get inExtraTime => _extraTime;
   int _tick = 0;
 
   bool get isFinished => _tick >= _ticks.length;
@@ -161,12 +168,53 @@ class MatchSimulation {
       case _Phase.secondHalf:
         emit(MatchEvent(minute: 45, type: MatchEventType.secondHalf));
       case _Phase.fullTime:
-        emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.fullTime));
+        _endOfPlay(minute, added, emit);
+      case _Phase.extraTimeHalf:
+        emit(MatchEvent(minute: minute, type: MatchEventType.extraTimeHalfTime));
       case _Phase.play:
         _playMinute(minute, added, emit);
     }
     return produced;
   }
+
+  void _endOfPlay(int minute, int added, void Function(MatchEvent) emit) {
+    final rule = knockout;
+    final level = rule != null && rule.isLevel(homeGoals, awayGoals);
+    if (level && !_extraTime) {
+      _extraTime = true;
+      home.substitutionLimit++;
+      away.substitutionLimit++;
+      _ticks.insertAll(_tick, [
+        for (var m = 91; m <= 105; m++) (m, 0, _Phase.play),
+        (105, 0, _Phase.extraTimeHalf),
+        for (var m = 106; m <= 120; m++) (m, 0, _Phase.play),
+        (120, 0, _Phase.fullTime),
+      ]);
+      emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.extraTimeStart));
+      return;
+    }
+    if (level) {
+      emit(MatchEvent(minute: 120, type: MatchEventType.penaltyShootoutStart));
+      final kicks = MatchModel.shootout(
+        MatchModel.penaltyOrder(home.onPitch),
+        MatchModel.penaltyOrder(away.onPitch),
+        home.keeper,
+        away.keeper,
+        _random,
+      );
+      _homePenalties = 0;
+      _awayPenalties = 0;
+      for (final (side, taker, scored) in kicks) {
+        if (scored) side == Side.home ? _homePenalties = _homePenalties! + 1 : _awayPenalties = _awayPenalties! + 1;
+        emit(MatchEvent(minute: 120, type: scored ? MatchEventType.shootoutGoal : MatchEventType.shootoutMiss, side: side, player: taker));
+      }
+    }
+    emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.fullTime));
+  }
+
+  int? get homePenalties => _homePenalties;
+
+  int? get awayPenalties => _awayPenalties;
 
   void playToEnd() {
     while (!isFinished) {
@@ -215,9 +263,8 @@ class MatchSimulation {
     if (scored) {
       own.stats.shotsOnTarget++;
       own.stats.goals++;
-      final assist = kind == ShotKind.penalty || _random.nextDouble() > MatchModel.assistShare
-          ? null
-          : MatchModel.pickAssist(own.onPitch, shooter, kind, _random);
+      final assist =
+          kind == ShotKind.penalty || _random.nextDouble() > MatchModel.assistShare ? null : MatchModel.pickAssist(own.onPitch, shooter, kind, _random);
       emit(MatchEvent(
         minute: minute,
         addedTime: added,
@@ -278,7 +325,7 @@ class MatchSimulation {
     outfield.sort((a, b) => own.weights.rating(a.player, a.position).compareTo(own.weights.rating(b.player, b.position)));
     final weakest = outfield.first.player;
     final benchKeeper = own.availableBench.where((p) => p.isGoalkeeper).firstOrNull;
-    if (benchKeeper != null && own.substitutionsUsed < MatchSideState.maxSubstitutions) {
+    if (benchKeeper != null && own.substitutionsUsed < own.substitutionLimit) {
       own.substitute(weakest, benchKeeper);
       own.reassign(benchKeeper, Position.gk);
       emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.substitution, side: s, player: benchKeeper, otherPlayer: weakest));
@@ -340,7 +387,10 @@ class MatchSimulation {
         awayClubId: away.clubId,
         homeGoals: homeGoals,
         awayGoals: awayGoals,
-        goals: [for (final e in events) if (e.isGoal) e],
+        goals: [
+          for (final e in events)
+            if (e.isGoal) e
+        ],
         redCards: [...home.sentOff, ...away.sentOff],
         yellowCards: [...home.yellowCards, ...away.yellowCards],
         injuries: [...home.injuries, ...away.injuries],
@@ -348,7 +398,10 @@ class MatchSimulation {
         events: List.unmodifiable(events),
         home: home.stats,
         away: away.stats,
+        extraTime: _extraTime,
+        homePenalties: _homePenalties,
+        awayPenalties: _awayPenalties,
       );
 }
 
-enum _Phase { kickOff, play, halfTime, secondHalf, fullTime }
+enum _Phase { kickOff, play, halfTime, secondHalf, fullTime, extraTimeHalf }

@@ -62,22 +62,22 @@ LEAGUES = [
 ]
 
 OTHER_CLUBS_LEAGUE = {"id": "other", "name": "Diğer kulüpler", "country": None, "tier": 0, "playable": False, "source": "ea", "pool": True, "wageFloor": 2000}
-OTHER_CLUBS = {
-    "Scotland": ["Celtic", "Rangers"],
-    "Austria": ["RB Salzburg", "SK Sturm Graz"],
-    "Switzerland": ["FC Basel 1893", "BSC Young Boys"],
-    "Czech Republic": ["Slavia Praha", "Sparta Praha", "Viktoria Plzeň"],
-    "Croatia": ["Dinamo Zagreb"],
-    "Greece": ["Olympiacos FC", "Panathinaikos", "PAOK FC"],
-    "Ukraine": ["Shakhtar Donetsk", "Dynamo Kyiv"],
-    "Hungary": ["Ferencvárosi TC"],
-    "Azerbaijan": ["Qarabağ FK"],
-    "Bulgaria": ["PFC Ludogorets"],
-    "Norway": ["FK Bodø/Glimt"],
-    "Sweden": ["Malmö FF"],
-    "Cyprus": ["APOEL FC"],
-    "Poland": ["Lech Poznań", "Legia Warszawa"],
-    "Romania": ["FCSB"],
+POOL_COUNTRIES = {
+    "Scotland": ("Scottish Premiership", 6, "2026–27 Scottish Premiership"),
+    "Austria": ("Ö. Bundesliga", 6, "2026–27 Austrian Football Bundesliga"),
+    "Switzerland": ("Brack Super League", 6, "2026–27 Swiss Super League"),
+    "Greece": ("Hellas Liga", 4, "2026–27 Super League Greece"),
+    "Czech Republic": ("Česká Liga", 3, "2026–27 Czech First League"),
+    "Croatia": ("Liga Hrvatska", 2, "2026–27 Croatian Football League"),
+    "Ukraine": ("Ukrayina Liha", 2, "2026–27 Ukrainian Premier League"),
+    "Poland": ("Ekstraklasa", 6, "2026–27 Ekstraklasa"),
+    "Norway": ("Eliteserien", 5, "2026 Eliteserien"),
+    "Sweden": ("Allsvenskan", 5, "2026 Allsvenskan"),
+    "Romania": ("SUPERLIGA", 5, "2026–27 Liga I"),
+    "Cyprus": ("Liga Cyprus", 2, "2026–27 Cypriot First Division"),
+    "Hungary": ("Magyar Liga", 1, "2026–27 Nemzeti Bajnokság I"),
+    "Azerbaijan": ("Liga Azerbaijan", 1, "2026–27 Azerbaijan Premier League"),
+    "Bulgaria": ("Liga Bulgaria", 1, "2026–27 First Professional Football League (Bulgaria)"),
 }
 
 OUTFIELD_ATTRIBUTES = [

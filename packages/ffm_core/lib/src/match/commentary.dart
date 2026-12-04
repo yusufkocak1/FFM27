@@ -32,12 +32,16 @@ class Commentary {
         ]),
       MatchEventType.miss => _missLine(e, player),
       MatchEventType.yellowCard => '$player sarı kart gördü.',
-      MatchEventType.redCard => e.secondYellow
-          ? '$player ikinci sarıdan kırmızı kart gördü! ${_team(e.side)} 10 kişi kaldı.'
-          : 'Kırmızı kart! $player oyundan atıldı.',
+      MatchEventType.redCard =>
+        e.secondYellow ? '$player ikinci sarıdan kırmızı kart gördü! ${_team(e.side)} 10 kişi kaldı.' : 'Kırmızı kart! $player oyundan atıldı.',
       MatchEventType.injury => '$player sakatlandı. (${e.injuryWeeks} hafta)',
       MatchEventType.substitution => 'Oyuncu değişikliği (${_team(e.side)}): $player girdi, $other çıktı.',
       MatchEventType.tacticChange => '${_team(e.side)} taktik değiştirdi.',
+      MatchEventType.extraTimeStart => 'Normal süre eşitlikle bitti, uzatmalara gidiyoruz!',
+      MatchEventType.extraTimeHalfTime => 'Uzatmaların ilk yarısı sona erdi.',
+      MatchEventType.penaltyShootoutStart => 'Kazanan penaltılarla belli olacak!',
+      MatchEventType.shootoutGoal => 'Penaltı atışı: $player (${_team(e.side)}) GOL.',
+      MatchEventType.shootoutMiss => 'Penaltı atışı: $player (${_team(e.side)}) kaçırdı!',
     };
     return e.type == MatchEventType.kickOff ? text : '${e.clock} $text';
   }

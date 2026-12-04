@@ -17,12 +17,12 @@ void main(List<String> args) {
         season.playRound(
           play: mode == 'quick'
               ? null
-              : (f, home, away) {
+              : (request) {
                   final sim = MatchSimulation(
-                    homeClubId: f.homeClubId,
-                    awayClubId: f.awayClubId,
-                    homeLineup: home,
-                    awayLineup: away,
+                    homeClubId: request.homeClubId,
+                    awayClubId: request.awayClubId,
+                    homeLineup: request.homeLineup,
+                    awayLineup: request.awayLineup,
                     weights: world.weights,
                     random: random,
                   )..playToEnd();
@@ -48,9 +48,9 @@ void main(List<String> args) {
     String pct(int n) => '${(100 * n / matches).toStringAsFixed(1)}%';
     print('[$mode] $leagueId, $seasons seasons, $matches matches');
     print('  goals/match ${(goals / matches).toStringAsFixed(2)}  home ${pct(homeWins)}  draw ${pct(draws)}  away ${pct(matches - homeWins - draws)}');
-    print('  yellow/match ${(yellows / matches).toStringAsFixed(2)}  red/match ${(reds / matches).toStringAsFixed(3)}  injuries/match ${(injuries / matches).toStringAsFixed(2)}${mode == 'engine' ? '  shots/match ${(shots / matches).toStringAsFixed(1)}' : ''}');
-    final average = points.map((k, v) => MapEntry(k, v.reduce((a, b) => a + b) / v.length)).entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
+    print(
+        '  yellow/match ${(yellows / matches).toStringAsFixed(2)}  red/match ${(reds / matches).toStringAsFixed(3)}  injuries/match ${(injuries / matches).toStringAsFixed(2)}${mode == 'engine' ? '  shots/match ${(shots / matches).toStringAsFixed(1)}' : ''}');
+    final average = points.map((k, v) => MapEntry(k, v.reduce((a, b) => a + b) / v.length)).entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     print('  avg points: ${average.map((e) => '${world.clubs[e.key]!.name} ${e.value.toStringAsFixed(0)}').join(', ')}');
   }
 }

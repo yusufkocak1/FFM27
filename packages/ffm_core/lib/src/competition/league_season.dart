@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import '../match/match_result.dart';
+import '../match/match_simulation.dart';
 import '../match/quick_match.dart';
+import '../model/ratings.dart';
 import '../model/club.dart';
 import '../model/league.dart';
 import '../model/player.dart';
@@ -19,8 +21,31 @@ class PlayerSeasonStats {
   int redCards = 0;
 }
 
-typedef MatchPlayer = MatchResult Function(Fixture fixture, Lineup home, Lineup away);
+typedef MatchPlayer = MatchResult Function(MatchRequest request);
 typedef LineupProvider = Lineup? Function(Club club);
+
+MatchResult quickMatch(MatchRequest request, PositionWeights weights, Random random) => QuickMatch.simulate(
+      homeClubId: request.homeClubId,
+      awayClubId: request.awayClubId,
+      homeLineup: request.homeLineup,
+      awayLineup: request.awayLineup,
+      weights: weights,
+      random: random,
+      neutralVenue: request.neutralVenue,
+      knockout: request.knockout,
+    );
+
+MatchResult fullMatch(MatchRequest request, PositionWeights weights, Random random) => (MatchSimulation(
+      homeClubId: request.homeClubId,
+      awayClubId: request.awayClubId,
+      homeLineup: request.homeLineup,
+      awayLineup: request.awayLineup,
+      weights: weights,
+      random: random,
+      neutralVenue: request.neutralVenue,
+      knockout: request.knockout,
+    )..playToEnd())
+        .result();
 
 class LeagueSeason {
   LeagueSeason({required this.world, required this.league, required this.availability, required Random random})
@@ -46,7 +71,10 @@ class LeagueSeason {
 
   bool get isFinished => _nextRound > rounds;
 
-  List<Fixture> fixturesOf(int round) => [for (final f in fixtures) if (f.round == round) f];
+  List<Fixture> fixturesOf(int round) => [
+        for (final f in fixtures)
+          if (f.round == round) f
+      ];
 
   Lineup aiLineup(Club club) => _picker.pickBest(world.squad(club.id), available: availability.isAvailable);
 
@@ -58,15 +86,8 @@ class LeagueSeason {
       final awayClub = world.clubs[fixture.awayClubId]!;
       final home = lineupFor?.call(homeClub) ?? aiLineup(homeClub);
       final away = lineupFor?.call(awayClub) ?? aiLineup(awayClub);
-      final result = play?.call(fixture, home, away) ??
-          QuickMatch.simulate(
-            homeClubId: homeClub.id,
-            awayClubId: awayClub.id,
-            homeLineup: home,
-            awayLineup: away,
-            weights: world.weights,
-            random: _random,
-          );
+      final request = MatchRequest(homeClubId: homeClub.id, awayClubId: awayClub.id, homeLineup: home, awayLineup: away, competition: league.id);
+      final result = play?.call(request) ?? quickMatch(request, world.weights, _random);
       availability.serveBans(world.squad(homeClub.id));
       availability.serveBans(world.squad(awayClub.id));
       availability.applyMatch(result);

@@ -18,6 +18,7 @@ class QuickMatch {
     required PositionWeights weights,
     required Random random,
     bool neutralVenue = false,
+    KnockoutContext? knockout,
   }) {
     final homeStrength = TeamStrength.of(homeLineup.starters, weights);
     final awayStrength = TeamStrength.of(awayLineup.starters, weights);
@@ -28,6 +29,7 @@ class QuickMatch {
     final reds = <Player>[];
     final injuries = <Injury>[];
     final score = {Side.home: 0, Side.away: 0};
+    final playPeriods = <Side, void Function(double, int)>{};
 
     for (final side in Side.values) {
       final isHome = side == Side.home;
@@ -43,9 +45,7 @@ class QuickMatch {
         final shooter = kind == ShotKind.penalty ? MatchModel.pickPenaltyTaker(pitch) : MatchModel.pickShooter(pitch, kind, random);
         if (shooter == null || random.nextDouble() >= MatchModel.conversion(shooter, keeper, kind)) return;
         score[side] = score[side]! + 1;
-        final assist = kind == ShotKind.penalty || random.nextDouble() > MatchModel.assistShare
-            ? null
-            : MatchModel.pickAssist(pitch, shooter, kind, random);
+        final assist = kind == ShotKind.penalty || random.nextDouble() > MatchModel.assistShare ? null : MatchModel.pickAssist(pitch, shooter, kind, random);
         goals.add(MatchEvent(
           minute: 1 + random.nextInt(90),
           type: kind == ShotKind.penalty ? MatchEventType.penaltyGoal : MatchEventType.goal,
@@ -56,12 +56,26 @@ class QuickMatch {
         ));
       }
 
-      for (var i = _poisson(random, MatchModel.expectedPlayMinutes * rate); i > 0; i--) {
-        shot(MatchModel.pickShotKind(random));
-      }
-      for (var i = _poisson(random, MatchModel.expectedPlayMinutes * MatchModel.penaltyPerMinute * rate / MatchModel.shotsPerMinute); i > 0; i--) {
-        shot(ShotKind.penalty);
-      }
+      playPeriods[side] = (double minutes, int firstMinute) {
+        final before = goals.length;
+        for (var i = _poisson(random, minutes * rate); i > 0; i--) {
+          shot(MatchModel.pickShotKind(random));
+        }
+        for (var i = _poisson(random, minutes * MatchModel.penaltyPerMinute * rate / MatchModel.shotsPerMinute); i > 0; i--) {
+          shot(ShotKind.penalty);
+        }
+        for (var g = before; g < goals.length; g++) {
+          final e = goals[g];
+          goals[g] = MatchEvent(
+              minute: firstMinute + random.nextInt(firstMinute == 1 ? 90 : 30),
+              type: e.type,
+              side: e.side,
+              player: e.player,
+              otherPlayer: e.otherPlayer,
+              shotKind: e.shotKind);
+        }
+      };
+      playPeriods[side]!(MatchModel.expectedPlayMinutes, 1);
       final booked = <Player>{};
       for (var i = _poisson(random, MatchModel.expectedPlayMinutes * MatchModel.yellowPerMinute); i > 0; i--) {
         final player = MatchModel.pickCardPlayer(pitch, random);
@@ -81,6 +95,24 @@ class QuickMatch {
         if (player != null) injuries.add(Injury(player, MatchModel.injuryWeeks(random)));
       }
     }
+    var extraTime = false;
+    int? homePenalties, awayPenalties;
+    if (knockout != null && knockout.isLevel(score[Side.home]!, score[Side.away]!)) {
+      extraTime = true;
+      playPeriods[Side.home]!(30, 91);
+      playPeriods[Side.away]!(30, 91);
+      if (knockout.isLevel(score[Side.home]!, score[Side.away]!)) {
+        final kicks = MatchModel.shootout(
+          MatchModel.penaltyOrder(homePitch),
+          MatchModel.penaltyOrder(awayPitch),
+          homeLineup.starters.where((s) => s.position == Position.gk).firstOrNull?.player,
+          awayLineup.starters.where((s) => s.position == Position.gk).firstOrNull?.player,
+          random,
+        );
+        homePenalties = kicks.where((k) => k.$1 == Side.home && k.$3).length;
+        awayPenalties = kicks.where((k) => k.$1 == Side.away && k.$3).length;
+      }
+    }
     goals.sort((a, b) => a.minute.compareTo(b.minute));
     return MatchResult(
       homeClubId: homeClubId,
@@ -92,6 +124,9 @@ class QuickMatch {
       yellowCards: yellows,
       injuries: injuries,
       appearances: {...homeLineup.players, ...awayLineup.players},
+      extraTime: extraTime,
+      homePenalties: homePenalties,
+      awayPenalties: awayPenalties,
     );
   }
 
