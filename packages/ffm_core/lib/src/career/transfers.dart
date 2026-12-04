@@ -117,6 +117,7 @@ class TransferMarket {
       agreedFees[player] = 0;
       return const BidResponse(BidOutcome.accepted, 'Serbest oyuncu, sözleşme görüşmesine geçebilirsin', fee: 0);
     }
+    if (fee > finances.balance) return const BidResponse(BidOutcome.rejected, 'Bu teklif için kasada yeterli para yok');
     final seller = world.clubs[player.clubId]!;
     if (!_canLose(seller.id, player, TransferRules.minSquad)) {
       return BidResponse(BidOutcome.rejected, '${seller.name} kadrosu dar olduğu için satmıyor');
