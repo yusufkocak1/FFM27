@@ -50,7 +50,7 @@ MatchResult fullMatch(MatchRequest request, PositionWeights weights, Random rand
 class LeagueSeason {
   LeagueSeason({required this.world, required this.league, required this.availability, required Random random})
       : _random = random,
-        _picker = LineupPicker(world.weights),
+        _lineups = LineupCache(LineupPicker(world.weights)),
         fixtures = FixtureGenerator.doubleRoundRobin(league.clubIds, random),
         table = LeagueTable(league.clubIds);
 
@@ -58,7 +58,7 @@ class LeagueSeason {
   final League league;
   final Availability availability;
   final Random _random;
-  final LineupPicker _picker;
+  final LineupCache _lineups;
   final List<Fixture> fixtures;
   final LeagueTable table;
   final List<MatchResult> results = [];
@@ -76,7 +76,7 @@ class LeagueSeason {
           if (f.round == round) f
       ];
 
-  Lineup aiLineup(Club club) => _picker.pickBest(world.squad(club.id), available: availability.isAvailable);
+  Lineup aiLineup(Club club) => _lineups.lineupFor(club.id, world.squad(club.id), availability.isAvailable);
 
   List<MatchResult> playRound({MatchPlayer? play, LineupProvider? lineupFor}) {
     if (isFinished) throw StateError('Season finished');

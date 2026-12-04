@@ -42,7 +42,10 @@ class LineupPicker {
   final int benchSize;
 
   Lineup pick(List<Player> squad, Formation formation, {bool Function(Player)? available, Tactic tactic = Tactic.balanced}) {
-    final pool = [for (final p in squad) if (available == null || available(p)) p];
+    final pool = [
+      for (final p in squad)
+        if (available == null || available(p)) p
+    ];
     final candidates = <(int, Player, double)>[];
     for (var slot = 0; slot < formation.slots.length; slot++) {
       for (final player in pool) {
@@ -62,7 +65,10 @@ class LineupPicker {
       for (var slot = 0; slot < formation.slots.length; slot++)
         if (chosen[slot] != null) LineupSlot(formation.slots[slot], chosen[slot]!),
     ];
-    final rest = [for (final p in pool) if (!used.contains(p)) p]..sort((a, b) => weights.best(b).compareTo(weights.best(a)));
+    final rest = [
+      for (final p in pool)
+        if (!used.contains(p)) p
+    ]..sort((a, b) => weights.best(b).compareTo(weights.best(a)));
     final bench = <Player>[];
     final keeper = rest.where((p) => p.isGoalkeeper).firstOrNull;
     if (keeper != null) bench.add(keeper);
@@ -85,5 +91,24 @@ class LineupPicker {
       }
     }
     return best!;
+  }
+}
+
+class LineupCache {
+  LineupCache(this.picker, {this.reuse = 4});
+
+  final LineupPicker picker;
+  final int reuse;
+  final Map<String, (Lineup, int)> _entries = {};
+
+  Lineup lineupFor(String clubId, List<Player> squad, bool Function(Player) available) {
+    final entry = _entries[clubId];
+    if (entry != null && entry.$2 < reuse && entry.$1.players.every(available) && entry.$1.bench.every(available)) {
+      _entries[clubId] = (entry.$1, entry.$2 + 1);
+      return entry.$1;
+    }
+    final lineup = picker.pickBest(squad, available: available);
+    _entries[clubId] = (lineup, 1);
+    return lineup;
   }
 }

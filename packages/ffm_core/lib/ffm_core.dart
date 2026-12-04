@@ -25,3 +25,4 @@ export 'src/europe/league_phase_draw.dart';
 export 'src/europe/league_phase_table.dart';
 export 'src/europe/qualification.dart';
 export 'src/europe/uefa_rules.dart';
+export 'src/career/career.dart';

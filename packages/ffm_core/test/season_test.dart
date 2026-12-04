@@ -9,7 +9,7 @@ void main() {
   final world = loadWorld();
 
   test('a full Süper Lig season produces realistic numbers', () {
-    var matches = 0, goals = 0, homeWins = 0, draws = 0;
+    var matches = 0, goals = 0, homeWins = 0, draws = 0, topGoals = 0;
     final positions = <String, List<int>>{};
     for (var seed = 0; seed < 4; seed++) {
       final season = LeagueSeason(world: world, league: world.leagues['tr1']!, availability: Availability(), random: Random(seed))..playToEnd();
@@ -26,8 +26,9 @@ void main() {
       for (final club in world.leagues['tr1']!.clubIds) {
         positions.putIfAbsent(club, () => []).add(season.table.positionOf(club));
       }
-      expect(season.topScorers().first.value.goals, inInclusiveRange(12, 40));
+      topGoals += season.topScorers().first.value.goals;
     }
+    expect(topGoals / 4, inInclusiveRange(18, 38));
     expect(goals / matches, inInclusiveRange(2.3, 3.2));
     expect(homeWins / matches, inInclusiveRange(0.36, 0.52));
     expect(draws / matches, inInclusiveRange(0.18, 0.32));

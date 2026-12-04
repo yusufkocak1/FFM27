@@ -23,6 +23,26 @@ class EuropeanMatch {
   final Tie? tie;
 }
 
+class ScheduledMatch {
+  const ScheduledMatch({
+    required this.homeClubId,
+    required this.awayClubId,
+    required this.stage,
+    this.knockout,
+    this.neutralVenue = false,
+    this.matchday,
+  });
+
+  final String homeClubId;
+  final String awayClubId;
+  final Stage stage;
+  final KnockoutContext? knockout;
+  final bool neutralVenue;
+  final int? matchday;
+
+  bool involves(String clubId) => homeClubId == clubId || awayClubId == clubId;
+}
+
 class EuropeanCompetition {
   EuropeanCompetition({
     required this.type,
@@ -36,7 +56,7 @@ class EuropeanCompetition {
     this.play,
     this.lineupFor,
   })  : _random = random,
-        _picker = LineupPicker(world.weights),
+        _lineups = LineupCache(LineupPicker(world.weights)),
         leaguePhaseEntrants = List.of(direct),
         qualifyingEntrants = List.of(qualifying),
         suspensions = Suspensions(yellowCardsForBan: UefaRules.yellowCardsForBan) {
@@ -55,7 +75,7 @@ class EuropeanCompetition {
   MatchPlayer? play;
   LineupProvider? lineupFor;
   final Random _random;
-  final LineupPicker _picker;
+  final LineupCache _lineups;
 
   final List<String> qualifyingEntrants;
   final List<String> leaguePhaseEntrants;
@@ -131,6 +151,33 @@ class EuropeanCompetition {
     stage = Stage.leaguePhase;
   }
 
+  List<ScheduledMatch> scheduledFor(int week) {
+    ScheduledMatch leg(Tie tie, Stage stage, int leg) {
+      if (tie.singleMatch) {
+        return ScheduledMatch(homeClubId: tie.firstLegHome, awayClubId: tie.firstLegAway, stage: stage, knockout: const KnockoutContext(), neutralVenue: true);
+      }
+      return leg == 0
+          ? ScheduledMatch(homeClubId: tie.firstLegHome, awayClubId: tie.firstLegAway, stage: stage)
+          : ScheduledMatch(homeClubId: tie.firstLegAway, awayClubId: tie.firstLegHome, stage: stage, knockout: tie.secondLegContext());
+    }
+
+    final qualifyingLeg = UefaRules.qualifyingWeeks.indexOf(week);
+    if (stage == Stage.qualifying && qualifyingLeg >= 0) return [for (final t in qualifyingTies) leg(t, Stage.qualifying, qualifyingLeg)];
+    final matchday = UefaRules.leaguePhaseWeeks[type]!.indexOf(week) + 1;
+    if (stage == Stage.leaguePhase && matchday > 0) {
+      return [
+        for (final f in leaguePhaseFixtures.where((f) => f.matchday == matchday))
+          ScheduledMatch(homeClubId: f.homeClubId, awayClubId: f.awayClubId, stage: Stage.leaguePhase, matchday: matchday),
+      ];
+    }
+    if (stage.isKnockout && stage != Stage.finalMatch) {
+      final index = UefaRules.knockoutWeeks[stage]!.indexOf(week);
+      if (index >= 0) return [for (final t in knockoutTies[stage]!) leg(t, stage, index)];
+    }
+    if (stage == Stage.finalMatch && week == UefaRules.finalWeek[type]) return [leg(knockoutTies[Stage.finalMatch]!.single, stage, 0)];
+    return const [];
+  }
+
   List<EuropeanMatch> playWeek(int week) {
     final played = <EuropeanMatch>[];
     final qualifyingLeg = UefaRules.qualifyingWeeks.indexOf(week);
@@ -176,7 +223,7 @@ class EuropeanCompetition {
 
   Lineup _lineup(String clubId) {
     final club = world.clubs[clubId]!;
-    return lineupFor?.call(club) ?? _picker.pickBest(world.squad(clubId), available: isAvailable);
+    return lineupFor?.call(club) ?? _lineups.lineupFor(clubId, world.squad(clubId), isAvailable);
   }
 
   bool isAvailable(Player player) => !injuries.isInjured(player) && !suspensions.isSuspended(player);
