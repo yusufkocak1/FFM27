@@ -110,7 +110,8 @@ class PlayerGrowth {
       attributes[key] = (target + weighted + 1.6 * _gaussian()).round().clamp(1, 20);
     }
     final age = 16 + random.nextInt(2);
-    final birthDate = DateTime(world.seasonStart.year - age, 1 + random.nextInt(12), 1 + random.nextInt(28));
+    final birthDate = DateTime(world.seasonStart.year - age, world.seasonStart.month, world.seasonStart.day)
+        .subtract(Duration(days: 1 + random.nextInt(364)));
     final nationality = random.nextDouble() < 0.85 ? club.country : null;
     final player = Player(
       id: id,

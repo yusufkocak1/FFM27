@@ -102,9 +102,10 @@ class Qualification {
         for (final country in performanceSpotCountries.take(UefaRules.europeanPerformanceSpots)) {
           if (!domesticRankings.containsKey(country)) continue;
           final clubId = next(country, consumesHolder: false);
-          if (clubId != null)
+          if (clubId != null) {
             assign(clubId, competition,
                 isDirect: true, reason: '${reasonFor(country, clubId)} (Avrupa performans kontenjanı)');
+          }
         }
       }
       for (final clubId in overflow) {

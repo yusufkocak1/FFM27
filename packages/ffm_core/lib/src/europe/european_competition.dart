@@ -173,8 +173,9 @@ class EuropeanCompetition {
     }
 
     final qualifyingLeg = UefaRules.qualifyingWeeks.indexOf(week);
-    if (stage == Stage.qualifying && qualifyingLeg >= 0)
+    if (stage == Stage.qualifying && qualifyingLeg >= 0) {
       return [for (final t in qualifyingTies) leg(t, Stage.qualifying, qualifyingLeg)];
+    }
     final matchday = UefaRules.leaguePhaseWeeks[type]!.indexOf(week) + 1;
     if (stage == Stage.leaguePhase && matchday > 0) {
       return [
@@ -187,8 +188,9 @@ class EuropeanCompetition {
       final index = UefaRules.knockoutWeeks[stage]!.indexOf(week);
       if (index >= 0) return [for (final t in knockoutTies[stage]!) leg(t, stage, index)];
     }
-    if (stage == Stage.finalMatch && week == UefaRules.finalWeek[type])
+    if (stage == Stage.finalMatch && week == UefaRules.finalWeek[type]) {
       return [leg(knockoutTies[Stage.finalMatch]!.single, stage, 0)];
+    }
     return const [];
   }
 

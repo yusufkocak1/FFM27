@@ -163,10 +163,12 @@ class TransferMarket {
     final fee = agreedFees[player];
     if (fee == null) return 'Önce kulübüyle bonservis anlaşması gerekli';
     if (player.clubId != World.freeAgentsId && !TransferRules.isWindowOpen(week)) return 'Transfer dönemi kapalı';
-    if (world.squad(userClubId).length >= TransferRules.maxSquad)
+    if (world.squad(userClubId).length >= TransferRules.maxSquad) {
       return 'Kadro dolu (en çok ${TransferRules.maxSquad})';
-    if (years < 1 || years > TransferRules.maxContractYears)
+    }
+    if (years < 1 || years > TransferRules.maxContractYears) {
       return 'Sözleşme 1–${TransferRules.maxContractYears} yıl olmalı';
+    }
     final refusal = refusalReason(player);
     if (refusal != null) return refusal;
     if (wage < wageDemand(player)) return '${player.name} en az ${_money(wageDemand(player))}/hafta istiyor';

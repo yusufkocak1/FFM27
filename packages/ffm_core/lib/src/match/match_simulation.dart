@@ -308,8 +308,9 @@ class MatchSimulation {
     final player = MatchModel.pickCardPlayer(own.onPitch, _random);
     if (player == null) return;
     if (own.booked.contains(player)) {
-      if (_random.nextDouble() < MatchModel.secondYellowShare)
+      if (_random.nextDouble() < MatchModel.secondYellowShare) {
         _sendOff(s, player, minute, added, emit, secondYellow: true);
+      }
       return;
     }
     own.booked.add(player);

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../game/format.dart';
 import '../game/game_scope.dart';
 import '../widgets/stars.dart';
+import 'contracts_screen.dart';
+import 'player_sheet.dart';
 import '../widgets/section_card.dart';
 
 class SquadTab extends StatelessWidget {
@@ -78,6 +80,15 @@ class SquadTab extends StatelessWidget {
             ),
           ),
         ),
+        if (world.squad(career.userClubId).any((p) => contractEnding(career, p)))
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.edit_document),
+              label: const Text('Sözleşmesi biten oyuncular'),
+              onPressed: () => ContractsScreen.open(context, controller),
+            ),
+          ),
         const SizedBox(height: 14),
         SectionCard(
           title: 'İlk 11',
@@ -90,9 +101,25 @@ class SquadTab extends StatelessWidget {
                   child: Text(positionLabels[slot.position]!, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
                 title: Text(slot.player.name),
-                subtitle: Text('${positionLabels[slot.player.primaryPosition]} · ${ageOf(world, slot.player)} yaş'),
-                trailing: RatingChip(playerRating(world, slot.player, slot.position)),
-                onTap: () => _choosePlayer(context, i, slot.position, lineup),
+                subtitle: Text(
+                  [
+                    positionLabels[slot.player.primaryPosition]!,
+                    '${ageOf(world, slot.player)} yaş',
+                    ?_status(career, slot.player),
+                  ].join(' · '),
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RatingChip(playerRating(world, slot.player, slot.position)),
+                    IconButton(
+                      tooltip: 'Değiştir',
+                      icon: const Icon(Icons.swap_vert),
+                      onPressed: () => _choosePlayer(context, i, slot.position, lineup),
+                    ),
+                  ],
+                ),
+                onTap: () => showPlayerSheet(context, controller, slot.player),
               ),
           ],
         ),
@@ -160,6 +187,8 @@ String? _status(Career career, Player player) {
   if (injury != null) return 'Sakat · $injury hafta';
   final ban = career.league.availability.bannedMatches(player);
   if (ban != null) return 'Cezalı · $ban maç';
+  if (career.market.listed.containsKey(player)) return 'Satış listesinde';
+  if (contractEnding(career, player)) return 'Sözleşme bitiyor';
   return null;
 }
 
@@ -179,6 +208,7 @@ class _PlayerTile extends StatelessWidget {
       title: Text(player.name),
       subtitle: Text(['${ageOf(world, player)} yaş', money(player.value), ?status].join(' · ')),
       trailing: RatingChip(playerRating(world, player)),
+      onTap: () => showPlayerSheet(context, GameScope.read(context), player),
     );
   }
 }

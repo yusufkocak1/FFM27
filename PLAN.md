@@ -103,11 +103,20 @@ Her kulübün bir teknik direktörü (gerçek isim, Vikipedi), 5 tesisi ve perso
 
 Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk yatırımda kulübü bir üst seviyeye taşır.
 
+## Kariyer kuralları (uygulanan)
+- **Takvim**: sezon 47 hafta (1 Temmuz başlangıç). Transfer dönemi 1–9. ve 27–31. haftalar; serbest oyuncular her zaman imzalanabilir.
+- **Gelir**: lig yayın geliri (lige ve itibara göre), sponsorluk (itibar²), iç saha bilet geliri (kapasite × doluluk × bilet fiyatı, Avrupa maçında ×1.6), Avrupa primleri. **Gider**: oyuncu ve personel maaşları, tesis bakımı, yatırımlar, bonservisler.
+- **Maaş bütçesi**: sezon başında sabitlenir: mevcut maaşların %110'u ile tahmini haftalık gelirin %75'inden büyük olanı.
+- **Transfer**: satıcı kulüp istenen bedeli oyuncunun kadrodaki önemine ve sözleşme süresine göre belirler; %75'in üstündeki tekliflere karşı teklif verir. Oyuncu maaş talebi kulüp itibarı farkıyla artar; 5+ itibar daha büyük kulüpten oyuncu gelmez. Satış listesindeki oyunculara AI kulüplerden teklif gelir. AI kulüpler kendi aralarında transfer yapar.
+- **Sezon sonu**: küme düşme/çıkma (Süper Lig 3 düşer, 1. Lig'den 2 direkt + play-off; İngiltere, İspanya, İtalya, Almanya, Fransa alt ligleri de bağlı), yaşa göre gelişim/düşüş (antrenman tesisi ve personel etkiler), emeklilik, altyapıdan gençler (altyapı seviyesi), sözleşmesi bitenlerin ayrılması (AI kulüpler çoğunu yeniler), kadro tamamlama, değerlerin güncellenmesi.
+- **Yönetim**: sezon başında kadro gücüne göre beklenen sıra; sezon sonunda güven puanı güncellenir, %20'nin altı kovulma. Beklentinin çok üstünde ya da şampiyon olunca daha büyük kulüplerden teklif gelir.
+- **Tesis etkileri**: sağlık merkezi + fizyoterapist + kondisyoner sakatlık süresini kısaltır; analiz departmanı rakip raporunun ayrıntısını belirler; gözlem ağı + gözlemciler transfer pazarında oyuncu gücünün ne kadar net görüneceğini belirler.
+
 ## Aşamalar
 1. **Veri hattı**: veri setlerini incele, Python scripti, `world.json`
 2. **Çekirdek (UI yok)**: Dart modelleri, fikstür üretici, maç motoru, lig tablosu, testler
 3. **Avrupa kupaları**: Şampiyonlar Ligi, Avrupa Ligi, Konferans Ligi; eleme turu, kura, lig aşaması, eleme ağacı, katsayılar ✅
 4. **Arayüz MVP'si**: takım seç, kadro, maç ekranı, tablo. Bir sezon baştan sona oynanabilir ✅
-5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı
+5. **Kariyer**: transfer, bütçe, sezon geçişi, kovulma / teklifler, tesis yükseltme ve personel alımı ✅
 6. **Kayıt / yükleme ve cila**: Türkiye Kupası, istatistik ekranları
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak

@@ -42,4 +42,58 @@ String score(MatchResult result) {
   return base;
 }
 
-String clubName(World world, String id) => world.clubs[id]?.name ?? id;
+String clubName(World world, String id) => id == World.freeAgentsId ? 'Serbest' : world.clubs[id]?.name ?? id;
+
+String signedMoney(int amount) => amount < 0 ? '-${money(-amount)}' : '+${money(amount)}';
+
+const _months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+
+String dateLabel(DateTime date) => '${date.day} ${_months[date.month - 1]} ${date.year}';
+
+const attributeLabels = {
+  'finishing': 'Bitiricilik',
+  'longShots': 'Uzaktan şut',
+  'passing': 'Pas',
+  'crossing': 'Orta',
+  'dribbling': 'Top sürme',
+  'firstTouch': 'İlk kontrol',
+  'heading': 'Kafa',
+  'tackling': 'Top kapma',
+  'marking': 'Markaj',
+  'positioning': 'Pozisyon alma',
+  'vision': 'Vizyon',
+  'composure': 'Soğukkanlılık',
+  'pace': 'Hız',
+  'physical': 'Güç',
+  'reflexes': 'Refleks',
+  'handling': 'Elle kontrol',
+  'oneOnOne': 'Bire bir',
+  'aerial': 'Hava topu',
+  'distribution': 'Ayakla oyun',
+  'kicking': 'Degaj',
+  'leadership': 'Liderlik',
+};
+
+double _noise(String id) {
+  var hash = 7;
+  for (final unit in id.codeUnits) {
+    hash = (hash * 31 + unit) & 0x7fffffff;
+  }
+  return (hash % 2001) / 1000 - 1;
+}
+
+(double, double) scoutedRating(Career career, Player player) {
+  final rating = bestRating(career.world, player);
+  if (player.clubId == career.userClubId) return (rating, rating);
+  final error = DevelopmentRules.scoutingError(career.club);
+  final center = rating + _noise(player.id) * error * 0.6;
+  return (max(1, center - error / 2), min(20, center + error / 2));
+}
+
+String scoutedLabel(Career career, Player player) {
+  final (low, high) = scoutedRating(career, player);
+  if (high - low < 0.6) return ((low + high) / 2).toStringAsFixed(1);
+  return '${low.round()}–${high.round()}';
+}
+
+bool contractEnding(Career career, Player player) => player.contractUntil.year <= career.world.seasonStart.year + 1;

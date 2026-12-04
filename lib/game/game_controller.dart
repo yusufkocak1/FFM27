@@ -65,6 +65,20 @@ class GameController extends ChangeNotifier {
 
   void selectionChanged() => notifyListeners();
 
+  void refresh() => notifyListeners();
+
+  Future<void> endSeason() => _run(() async => career!.endSeason());
+
+  Future<void> startNextSeason() => _run(() async {
+    career!.startNextSeason();
+    next = career!.nextUserMatch();
+  });
+
+  void takeJob(String clubId) {
+    career!.takeJob(clubId);
+    notifyListeners();
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     busy = true;
     notifyListeners();

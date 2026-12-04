@@ -111,7 +111,13 @@ class SeasonEnd {
     for (final player in world.players.values.toList()) {
       if (player.clubId == World.freeAgentsId || !player.contractUntil.isBefore(newSeasonStart)) continue;
       final age = player.ageOn(newSeasonStart);
-      final renewChance = player.clubId == userClubId ? 0.0 : (age < 31 ? 0.75 : 0.4);
+      final renewChance = player.clubId == userClubId
+          ? 0.0
+          : age < 31
+              ? 0.92
+              : age < 34
+                  ? 0.6
+                  : 0.3;
       if (random.nextDouble() < renewChance) {
         final rating = world.weights.best(player);
         player
@@ -184,7 +190,8 @@ class SeasonEnd {
     return Player(
       id: 'f${world.season}-${_fillerSerial++}-${club.id}',
       name: '${base.name.split(' ').first} ${_surname()}',
-      birthDate: DateTime(world.seasonStart.year - age, 1 + random.nextInt(12), 1 + random.nextInt(28)),
+      birthDate: DateTime(world.seasonStart.year - age, world.seasonStart.month, world.seasonStart.day)
+          .subtract(Duration(days: 1 + random.nextInt(364))),
       nationality: club.country,
       clubId: World.freeAgentsId,
       positions: List.of(base.positions),

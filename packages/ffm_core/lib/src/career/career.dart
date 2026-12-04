@@ -239,9 +239,7 @@ class Career {
     for (final project in development.advanceWeek(week)) {
       _addNews('${project.facility.displayName} ${project.targetLevel}. seviyeye yükseltildi.');
     }
-    final offersBefore = market.incoming.length;
     market.advanceWeek(week + 1);
-    if (market.incoming.length > offersBefore) _addNews('Oyuncuların için yeni transfer teklifleri var.');
   }
 
   SeasonSummary endSeason() {
@@ -333,6 +331,12 @@ class Career {
                 : c.reputation > own && c.reputation <= own + 5))
           c.id,
     ]..shuffle(random);
+    if (verdict.fired && candidates.isEmpty) {
+      candidates.addAll([
+        for (final c in world.clubs.values)
+          if (c.id != userClubId && world.leagues[c.leagueId]!.playable) c.id,
+      ]..sort((a, b) => world.clubs[a]!.reputation.compareTo(world.clubs[b]!.reputation)));
+    }
     return candidates.take(verdict.fired ? 3 : 2).toList();
   }
 
@@ -465,8 +469,9 @@ class Career {
 
   MatchResult _play(MatchRequest request) {
     final result = _userResult;
-    if (result != null && result.homeClubId == request.homeClubId && result.awayClubId == request.awayClubId)
+    if (result != null && result.homeClubId == request.homeClubId && result.awayClubId == request.awayClubId) {
       return result;
+    }
     return quickMatch(request, world.weights, random);
   }
 

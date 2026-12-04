@@ -6,7 +6,9 @@ import '../game/game_controller.dart';
 import '../game/game_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/club_badge.dart';
+import 'contracts_screen.dart';
 import 'match_screen.dart';
+import 'season_review.dart';
 
 class OverviewTab extends StatelessWidget {
   const OverviewTab({super.key});
@@ -16,11 +18,13 @@ class OverviewTab extends StatelessWidget {
     final controller = GameScope.of(context);
     final career = controller.career!;
     final next = controller.next;
+    if (career.phase != CareerPhase.season) return const SeasonReview();
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
-        if (next != null) _NextMatchCard(match: next) else const _SeasonSummaryCard(),
+        if (next != null) _NextMatchCard(match: next) else const SeasonEndCard(),
         const SizedBox(height: 14),
+        _AlertsCard(career: career),
         _UpcomingStrip(career: career),
         const SizedBox(height: 14),
         _StatGrid(career: career),
@@ -106,7 +110,9 @@ class _NextMatchCard extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text('Tarafsız saha', textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            _OpponentReport(match: match, career: career),
+            const SizedBox(height: 12),
             ProgressLine(value: (match.week - 1) / Career.lastWeek),
             const SizedBox(height: 4),
             Text(
@@ -249,43 +255,6 @@ class _StatGrid extends StatelessWidget {
           StatTile(icon: Icons.trending_up, label: 'Form', value: form.isEmpty ? '-' : form, accent: true),
         ),
       ],
-    );
-  }
-}
-
-class _SeasonSummaryCard extends StatelessWidget {
-  const _SeasonSummaryCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = GameScope.of(context);
-    final career = controller.career!;
-    final world = career.world;
-    final theme = Theme.of(context);
-    final standings = career.league.table.standings;
-    final position = career.league.table.positionOf(career.userClubId);
-    final scorer = career.league.topScorers(limit: 1);
-    return Card(
-      color: theme.colorScheme.primaryContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Sezon bitti', style: theme.textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text('${career.club.name} ${career.league.league.name}\'i $position. sırada bitirdi.'),
-            Text('Şampiyon: ${clubName(world, standings.first.clubId)}'),
-            for (final entry in career.europe.winners.entries)
-              if (entry.value != null) Text('${entry.key.displayName}: ${clubName(world, entry.value!)}'),
-            if (scorer.isNotEmpty) Text('Gol kralı: ${scorer.first.key.name} (${scorer.first.value.goals})'),
-            const SizedBox(height: 12),
-            const Text('Sezon geçişi (transfer, yaşlanma, küme düşme) bir sonraki aşamada gelecek.'),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: controller.quitCareer, child: const Text('Yeni kariyer başlat')),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -468,4 +437,111 @@ String outcomeOf(Career career, PlayedUserMatch played) {
   final conceded = userHome ? result.awayGoals : result.homeGoals;
   if (result.wentToPenalties) return result.penaltyWinnerClubId == career.userClubId ? 'G' : 'M';
   return scored > conceded ? 'G' : (scored < conceded ? 'M' : 'B');
+}
+
+class _OpponentReport extends StatelessWidget {
+  const _OpponentReport({required this.match, required this.career});
+
+  final UserMatch match;
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final weights = career.world.weights;
+    final request = match.request;
+    final mine = TeamStrength.of((match.userIsHome ? request.homeLineup : request.awayLineup).starters, weights);
+    final theirLineup = match.userIsHome ? request.awayLineup : request.homeLineup;
+    final theirs = TeamStrength.of(theirLineup.starters, weights);
+    final depth = DevelopmentRules.analysisDepth(career.club);
+    Widget compare(String label, double a, double b) => Expanded(
+      child: Column(
+        children: [
+          Text(label, style: theme.textTheme.bodySmall),
+          Text(
+            depth >= 4 ? '${a.toStringAsFixed(1)} : ${b.toStringAsFixed(1)}' : (a >= b ? 'Sen önde' : 'Rakip önde'),
+            style: TextStyle(fontWeight: FontWeight.w800, color: a >= b ? AppColors.green : AppColors.loss),
+          ),
+        ],
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      decoration: BoxDecoration(color: theme.colorScheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(14)),
+      child: Column(
+        children: [
+          Text(
+            'Rakip raporu · ${theirLineup.formation.name}${depth >= 3 ? ' · ${tacticLabels[theirLineup.tactic]}' : ''}',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          if (depth >= 3) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                compare('Defans', mine.defence, theirs.defence),
+                compare('Orta saha', mine.midfield, theirs.midfield),
+                compare('Hücum', mine.attack, theirs.attack),
+              ],
+            ),
+          ] else
+            Text('Ayrıntı için analiz departmanını geliştir', style: theme.textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
+class _AlertsCard extends StatelessWidget {
+  const _AlertsCard({required this.career});
+
+  final Career career;
+
+  @override
+  Widget build(BuildContext context) {
+    final ending = career.world.squad(career.userClubId).where((p) => contractEnding(career, p)).length;
+    final offers = career.market.incoming.length;
+    final news = career.news.reversed.take(3).toList();
+    final controller = GameScope.read(context);
+    final items = <(IconData, String, VoidCallback?)>[
+      if (career.transferWindowOpen) (Icons.lock_open, 'Transfer dönemi açık', null),
+      if (offers > 0) (Icons.local_offer, '$offers transfer teklifi bekliyor', null),
+      if (ending > 0)
+        (
+          Icons.edit_document,
+          '$ending oyuncunun sözleşmesi sezon sonunda bitiyor',
+          () => ContractsScreen.open(context, controller),
+        ),
+      for (final n in news) (Icons.campaign_outlined, '${n.text} (hafta ${n.week})', null),
+    ];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          child: Column(
+            children: [
+              for (final (icon, text, onTap) in items)
+                InkWell(
+                  onTap: onTap,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        Icon(icon, size: 18, color: AppColors.orange),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        ),
+                        if (onTap != null) const Icon(Icons.chevron_right, size: 18),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
