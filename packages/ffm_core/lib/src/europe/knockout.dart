@@ -45,6 +45,8 @@ class Tie {
     final first = firstLeg, second = secondLeg;
     if (first == null) return '$firstLegHome - $firstLegAway';
     if (singleMatch) return '$first';
-    return second == null ? '$first' : '$firstLegHome ${goalsFor(firstLegHome)}-${goalsFor(firstLegAway)} $firstLegAway (toplam)';
+    return second == null
+        ? '$first'
+        : '$firstLegHome ${goalsFor(firstLegHome)}-${goalsFor(firstLegAway)} $firstLegAway (toplam)';
   }
 }

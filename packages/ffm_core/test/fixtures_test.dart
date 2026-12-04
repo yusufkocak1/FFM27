@@ -21,17 +21,22 @@ void main() {
 
       test('nobody plays twice in a round', () {
         for (var round = 1; round <= rounds; round++) {
-          final teams = [for (final f in fixtures.where((f) => f.round == round)) ...[f.homeClubId, f.awayClubId]];
+          final teams = [
+            for (final f in fixtures.where((f) => f.round == round)) ...[f.homeClubId, f.awayClubId]
+          ];
           expect(teams.toSet(), hasLength(teams.length));
           expect(teams.length, size.isOdd ? size - 1 : size);
         }
       });
 
-      test('no club plays more than two home or away games in a row', skip: size.isOdd ? 'byes break the alternation' : null, () {
+      test('no club plays more than two home or away games in a row',
+          skip: size.isOdd ? 'byes break the alternation' : null, () {
         for (final club in clubs) {
           final venues = [
             for (var round = 1; round <= rounds; round++)
-              ...fixtures.where((f) => f.round == round && (f.homeClubId == club || f.awayClubId == club)).map((f) => f.homeClubId == club),
+              ...fixtures
+                  .where((f) => f.round == round && (f.homeClubId == club || f.awayClubId == club))
+                  .map((f) => f.homeClubId == club),
           ];
           var streak = 1;
           for (var i = 1; i < venues.length; i++) {

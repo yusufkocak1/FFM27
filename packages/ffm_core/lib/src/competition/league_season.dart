@@ -86,7 +86,8 @@ class LeagueSeason {
       final awayClub = world.clubs[fixture.awayClubId]!;
       final home = lineupFor?.call(homeClub) ?? aiLineup(homeClub);
       final away = lineupFor?.call(awayClub) ?? aiLineup(awayClub);
-      final request = MatchRequest(homeClubId: homeClub.id, awayClubId: awayClub.id, homeLineup: home, awayLineup: away, competition: league.id);
+      final request = MatchRequest(
+          homeClubId: homeClub.id, awayClubId: awayClub.id, homeLineup: home, awayLineup: away, competition: league.id);
       final result = play?.call(request) ?? quickMatch(request, world.weights, _random);
       availability.serveBans(world.squad(homeClub.id));
       availability.serveBans(world.squad(awayClub.id));

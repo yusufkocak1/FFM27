@@ -80,7 +80,8 @@ class MatchModel {
     Position.gk: 0.2,
   };
 
-  static double shotRate(TeamStrength own, TeamStrength opponent, Tactic ownTactic, Tactic opponentTactic, {required bool home}) {
+  static double shotRate(TeamStrength own, TeamStrength opponent, Tactic ownTactic, Tactic opponentTactic,
+      {required bool home}) {
     final attack = own.attack * 0.6 + own.midfield * 0.4;
     final defence = opponent.defence * 0.65 + opponent.midfield * 0.35;
     var rate = shotsPerMinute * pow(attack / defence, strengthExponent);
@@ -137,7 +138,10 @@ class MatchModel {
   static Player? pickAssist(List<(Position, Player)> onPitch, Player scorer, ShotKind kind, Random random) {
     return _weighted(onPitch, random, (position, player) {
       if (identical(player, scorer)) return 0;
-      final skill = (kind == ShotKind.header ? player.attribute('crossing') : (player.attribute('passing') + player.attribute('vision')) / 2) / 10;
+      final skill = (kind == ShotKind.header
+              ? player.attribute('crossing')
+              : (player.attribute('passing') + player.attribute('vision')) / 2) /
+          10;
       return _assistWeight[position]! * skill * skill;
     });
   }
@@ -155,11 +159,11 @@ class MatchModel {
     return best;
   }
 
-  static Player? pickCardPlayer(List<(Position, Player)> onPitch, Random random) =>
-      _weighted(onPitch, random, (position, player) => _cardWeight[position]! * (22 - player.attribute('composure')) / 10);
+  static Player? pickCardPlayer(List<(Position, Player)> onPitch, Random random) => _weighted(
+      onPitch, random, (position, player) => _cardWeight[position]! * (22 - player.attribute('composure')) / 10);
 
-  static Player? pickInjuredPlayer(List<(Position, Player)> onPitch, Random random) =>
-      _weighted(onPitch, random, (position, player) => position == Position.gk ? 0.3 : (22 - player.attribute('physical')) / 10);
+  static Player? pickInjuredPlayer(List<(Position, Player)> onPitch, Random random) => _weighted(
+      onPitch, random, (position, player) => position == Position.gk ? 0.3 : (22 - player.attribute('physical')) / 10);
 
   static int injuryWeeks(Random random) {
     final roll = random.nextDouble();
@@ -178,7 +182,8 @@ class MatchModel {
     return players;
   }
 
-  static List<(Side, Player, bool)> shootout(List<Player> homeTakers, List<Player> awayTakers, Player? homeKeeper, Player? awayKeeper, Random random) {
+  static List<(Side, Player, bool)> shootout(
+      List<Player> homeTakers, List<Player> awayTakers, Player? homeKeeper, Player? awayKeeper, Random random) {
     final kicks = <(Side, Player, bool)>[];
     var home = 0, away = 0;
     for (var round = 0;; round++) {

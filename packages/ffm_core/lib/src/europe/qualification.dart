@@ -102,7 +102,9 @@ class Qualification {
         for (final country in performanceSpotCountries.take(UefaRules.europeanPerformanceSpots)) {
           if (!domesticRankings.containsKey(country)) continue;
           final clubId = next(country, consumesHolder: false);
-          if (clubId != null) assign(clubId, competition, isDirect: true, reason: '${reasonFor(country, clubId)} (Avrupa performans kontenjanı)');
+          if (clubId != null)
+            assign(clubId, competition,
+                isDirect: true, reason: '${reasonFor(country, clubId)} (Avrupa performans kontenjanı)');
         }
       }
       for (final clubId in overflow) {
@@ -114,7 +116,8 @@ class Qualification {
       final directList = direct[competition]!;
       var needed = CompetitionType.leaguePhaseClubs - directList.length - previousTies;
       while (needed < 0) {
-        final weakest = coefficients.byClubCoefficient(directList.where((id) => !reasons[id]!.contains('şampiyonu'))).last;
+        final weakest =
+            coefficients.byClubCoefficient(directList.where((id) => !reasons[id]!.contains('şampiyonu'))).last;
         directList.remove(weakest);
         qualifying[competition]!.add(weakest);
         needed++;

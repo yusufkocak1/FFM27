@@ -21,7 +21,8 @@ class LeaguePhaseRow {
 }
 
 class LeaguePhaseTable {
-  LeaguePhaseTable(Iterable<String> clubIds, this.clubCoefficient) : _rows = {for (final id in clubIds) id: LeaguePhaseRow(id)};
+  LeaguePhaseTable(Iterable<String> clubIds, this.clubCoefficient)
+      : _rows = {for (final id in clubIds) id: LeaguePhaseRow(id)};
 
   final Map<String, LeaguePhaseRow> _rows;
   final double Function(String clubId) clubCoefficient;

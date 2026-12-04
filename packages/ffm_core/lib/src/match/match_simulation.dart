@@ -206,7 +206,11 @@ class MatchSimulation {
       _awayPenalties = 0;
       for (final (side, taker, scored) in kicks) {
         if (scored) side == Side.home ? _homePenalties = _homePenalties! + 1 : _awayPenalties = _awayPenalties! + 1;
-        emit(MatchEvent(minute: 120, type: scored ? MatchEventType.shootoutGoal : MatchEventType.shootoutMiss, side: side, player: taker));
+        emit(MatchEvent(
+            minute: 120,
+            type: scored ? MatchEventType.shootoutGoal : MatchEventType.shootoutMiss,
+            side: side,
+            player: taker));
       }
     }
     emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.fullTime));
@@ -224,7 +228,8 @@ class MatchSimulation {
 
   void substitute(Side s, Player out, Player incoming) {
     side(s).substitute(out, incoming);
-    events.add(MatchEvent(minute: minute, type: MatchEventType.substitution, side: s, player: incoming, otherPlayer: out));
+    events.add(
+        MatchEvent(minute: minute, type: MatchEventType.substitution, side: s, player: incoming, otherPlayer: out));
   }
 
   void setTactic(Side s, Tactic tactic) {
@@ -234,12 +239,15 @@ class MatchSimulation {
 
   void _playMinute(int minute, int added, void Function(MatchEvent) emit) {
     final share = MatchModel.possessionShare(home.strength, away.strength);
-    (_random.nextDouble() < (neutralVenue ? share / MatchModel.homeAdvantage : share) ? home : away).stats.possessionMinutes++;
+    (_random.nextDouble() < (neutralVenue ? share / MatchModel.homeAdvantage : share) ? home : away)
+        .stats
+        .possessionMinutes++;
 
     for (final s in Side.values) {
       final own = side(s), opponent = side(s.other);
       if (own.onPitch.isEmpty) continue;
-      final rate = MatchModel.shotRate(own.strength, opponent.strength, own.tactic, opponent.tactic, home: s == Side.home && !neutralVenue);
+      final rate = MatchModel.shotRate(own.strength, opponent.strength, own.tactic, opponent.tactic,
+          home: s == Side.home && !neutralVenue);
       if (_random.nextDouble() < rate) _shot(s, MatchModel.pickShotKind(_random), minute, added, emit);
       if (_random.nextDouble() < MatchModel.penaltyPerMinute * rate / MatchModel.shotsPerMinute) {
         _shot(s, ShotKind.penalty, minute, added, emit);
@@ -255,7 +263,9 @@ class MatchSimulation {
 
   void _shot(Side s, ShotKind kind, int minute, int added, void Function(MatchEvent) emit) {
     final own = side(s), opponent = side(s.other);
-    final shooter = kind == ShotKind.penalty ? MatchModel.pickPenaltyTaker(own.onPitch) : MatchModel.pickShooter(own.onPitch, kind, _random);
+    final shooter = kind == ShotKind.penalty
+        ? MatchModel.pickPenaltyTaker(own.onPitch)
+        : MatchModel.pickShooter(own.onPitch, kind, _random);
     if (shooter == null) return;
     own.stats.shots++;
     final keeper = opponent.keeper;
@@ -263,8 +273,9 @@ class MatchSimulation {
     if (scored) {
       own.stats.shotsOnTarget++;
       own.stats.goals++;
-      final assist =
-          kind == ShotKind.penalty || _random.nextDouble() > MatchModel.assistShare ? null : MatchModel.pickAssist(own.onPitch, shooter, kind, _random);
+      final assist = kind == ShotKind.penalty || _random.nextDouble() > MatchModel.assistShare
+          ? null
+          : MatchModel.pickAssist(own.onPitch, shooter, kind, _random);
       emit(MatchEvent(
         minute: minute,
         addedTime: added,
@@ -276,12 +287,15 @@ class MatchSimulation {
       ));
       return;
     }
-    final onTarget = kind == ShotKind.penalty ? _random.nextDouble() < 0.6 : _random.nextDouble() < MatchModel.onTargetShare;
+    final onTarget =
+        kind == ShotKind.penalty ? _random.nextDouble() < 0.6 : _random.nextDouble() < MatchModel.onTargetShare;
     if (onTarget) own.stats.shotsOnTarget++;
     emit(MatchEvent(
       minute: minute,
       addedTime: added,
-      type: kind == ShotKind.penalty ? MatchEventType.penaltyMiss : (onTarget ? MatchEventType.save : MatchEventType.miss),
+      type: kind == ShotKind.penalty
+          ? MatchEventType.penaltyMiss
+          : (onTarget ? MatchEventType.save : MatchEventType.miss),
       side: s,
       player: shooter,
       otherPlayer: onTarget ? keeper : null,
@@ -294,7 +308,8 @@ class MatchSimulation {
     final player = MatchModel.pickCardPlayer(own.onPitch, _random);
     if (player == null) return;
     if (own.booked.contains(player)) {
-      if (_random.nextDouble() < MatchModel.secondYellowShare) _sendOff(s, player, minute, added, emit, secondYellow: true);
+      if (_random.nextDouble() < MatchModel.secondYellowShare)
+        _sendOff(s, player, minute, added, emit, secondYellow: true);
       return;
     }
     own.booked.add(player);
@@ -308,13 +323,20 @@ class MatchSimulation {
     if (player != null) _sendOff(s, player, minute, added, emit, secondYellow: secondYellow);
   }
 
-  void _sendOff(Side s, Player player, int minute, int added, void Function(MatchEvent) emit, {required bool secondYellow}) {
+  void _sendOff(Side s, Player player, int minute, int added, void Function(MatchEvent) emit,
+      {required bool secondYellow}) {
     final own = side(s);
     final wasKeeper = identical(player, own.keeper);
     own.stats.redCards++;
     own.sentOff.add(player);
     own.remove(player);
-    emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.redCard, side: s, player: player, secondYellow: secondYellow));
+    emit(MatchEvent(
+        minute: minute,
+        addedTime: added,
+        type: MatchEventType.redCard,
+        side: s,
+        player: player,
+        secondYellow: secondYellow));
     if (wasKeeper) _replaceKeeper(s, minute, added, emit);
   }
 
@@ -322,13 +344,20 @@ class MatchSimulation {
     final own = side(s);
     final outfield = own.slots.where((slot) => slot.position != Position.gk).toList();
     if (outfield.isEmpty) return;
-    outfield.sort((a, b) => own.weights.rating(a.player, a.position).compareTo(own.weights.rating(b.player, b.position)));
+    outfield
+        .sort((a, b) => own.weights.rating(a.player, a.position).compareTo(own.weights.rating(b.player, b.position)));
     final weakest = outfield.first.player;
     final benchKeeper = own.availableBench.where((p) => p.isGoalkeeper).firstOrNull;
     if (benchKeeper != null && own.substitutionsUsed < own.substitutionLimit) {
       own.substitute(weakest, benchKeeper);
       own.reassign(benchKeeper, Position.gk);
-      emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.substitution, side: s, player: benchKeeper, otherPlayer: weakest));
+      emit(MatchEvent(
+          minute: minute,
+          addedTime: added,
+          type: MatchEventType.substitution,
+          side: s,
+          player: benchKeeper,
+          otherPlayer: weakest));
     } else {
       own.reassign(weakest, Position.gk);
     }
@@ -340,12 +369,19 @@ class MatchSimulation {
     if (player == null) return;
     final weeks = MatchModel.injuryWeeks(_random);
     own.injuries.add(Injury(player, weeks));
-    emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.injury, side: s, player: player, injuryWeeks: weeks));
+    emit(MatchEvent(
+        minute: minute, addedTime: added, type: MatchEventType.injury, side: s, player: player, injuryWeeks: weeks));
     final slot = own.lineup.slotOf(player)!;
     final replacement = own.canSubstitute ? own.bestReplacement(slot.position) : null;
     if (replacement != null) {
       own.substitute(player, replacement);
-      emit(MatchEvent(minute: minute, addedTime: added, type: MatchEventType.substitution, side: s, player: replacement, otherPlayer: player));
+      emit(MatchEvent(
+          minute: minute,
+          addedTime: added,
+          type: MatchEventType.substitution,
+          side: s,
+          player: replacement,
+          otherPlayer: player));
     } else {
       own.remove(player);
     }

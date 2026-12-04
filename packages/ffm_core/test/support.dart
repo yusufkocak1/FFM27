@@ -2,6 +2,6 @@ import 'dart:io';
 
 import 'package:ffm_core/ffm_core.dart';
 
-World? _world;
+String? _source;
 
-World loadWorld() => _world ??= World.parse(File('../../assets/data/world.json').readAsStringSync());
+World loadWorld() => World.parse(_source ??= File('../../assets/data/world.json').readAsStringSync());

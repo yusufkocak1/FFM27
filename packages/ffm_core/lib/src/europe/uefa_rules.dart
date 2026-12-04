@@ -3,7 +3,8 @@ enum CompetitionType {
   europaLeague('uel', 'Avrupa Ligi', pots: 4, opponentsPerPot: 2, leaguePhaseMatchdays: 8),
   conferenceLeague('uecl', 'Konferans Ligi', pots: 6, opponentsPerPot: 1, leaguePhaseMatchdays: 6);
 
-  const CompetitionType(this.id, this.displayName, {required this.pots, required this.opponentsPerPot, required this.leaguePhaseMatchdays});
+  const CompetitionType(this.id, this.displayName,
+      {required this.pots, required this.opponentsPerPot, required this.leaguePhaseMatchdays});
 
   final String id;
   final String displayName;

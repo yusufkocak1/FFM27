@@ -41,7 +41,8 @@ class LineupPicker {
   final PositionWeights weights;
   final int benchSize;
 
-  Lineup pick(List<Player> squad, Formation formation, {bool Function(Player)? available, Tactic tactic = Tactic.balanced}) {
+  Lineup pick(List<Player> squad, Formation formation,
+      {bool Function(Player)? available, Tactic tactic = Tactic.balanced}) {
     final pool = [
       for (final p in squad)
         if (available == null || available(p)) p
@@ -101,9 +102,12 @@ class LineupCache {
   final int reuse;
   final Map<String, (Lineup, int)> _entries = {};
 
+  void invalidate(String clubId) => _entries.remove(clubId);
+
   Lineup lineupFor(String clubId, List<Player> squad, bool Function(Player) available) {
     final entry = _entries[clubId];
-    if (entry != null && entry.$2 < reuse && entry.$1.players.every(available) && entry.$1.bench.every(available)) {
+    bool usable(Player p) => p.clubId == clubId && available(p);
+    if (entry != null && entry.$2 < reuse && entry.$1.players.every(usable) && entry.$1.bench.every(usable)) {
       _entries[clubId] = (entry.$1, entry.$2 + 1);
       return entry.$1;
     }

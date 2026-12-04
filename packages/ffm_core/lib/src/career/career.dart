@@ -13,9 +13,15 @@ import '../model/position.dart';
 import '../model/world.dart';
 import '../team/formation.dart';
 import '../team/lineup.dart';
+import 'club_development.dart';
+import 'finance.dart';
+import 'player_growth.dart';
+import 'season_end.dart';
+import 'transfers.dart';
 
 class TeamSelection {
-  TeamSelection({required this.formation, required this.starters, this.tactic = Tactic.balanced, this.automatic = true});
+  TeamSelection(
+      {required this.formation, required this.starters, this.tactic = Tactic.balanced, this.automatic = true});
 
   Formation formation;
   Tactic tactic;
@@ -54,26 +60,71 @@ class PlayedUserMatch {
   final MatchResult result;
 }
 
+enum CareerPhase { season, seasonOver, unemployed }
+
+class NewsItem {
+  const NewsItem(this.week, this.text);
+
+  final int week;
+  final String text;
+}
+
+class SeasonSummary {
+  SeasonSummary({
+    required this.season,
+    required this.clubId,
+    required this.leagueId,
+    required this.position,
+    required this.leagueSize,
+    required this.championId,
+    required this.movements,
+    required this.europe,
+    required this.europeanWinners,
+    required this.topScorer,
+    required this.financialResult,
+    required this.verdict,
+    required this.leftOnFree,
+    required this.emergencySignings,
+    required this.growth,
+    required this.jobOffers,
+  });
+
+  final String season;
+  final String clubId;
+  final String leagueId;
+  final int position;
+  final int leagueSize;
+  final String championId;
+  final List<Movement> movements;
+  final String? europe;
+  final Map<CompetitionType, String?> europeanWinners;
+  final (Player, int)? topScorer;
+  final int financialResult;
+  final BoardVerdict verdict;
+  final List<Player> leftOnFree;
+  final List<Player> emergencySignings;
+  final GrowthReport growth;
+  final List<String> jobOffers;
+
+  Movement? movementOf(String clubId) {
+    for (final m in movements) {
+      if (m.clubId == clubId) return m;
+    }
+    return null;
+  }
+}
+
 class Career {
-  Career({required this.world, required this.userClubId, required this.random}) {
-    for (final league in world.leagues.values.where((l) => !l.pool)) {
-      leagues[league.id] = LeagueSeason(world: world, league: league, availability: Availability(injuries: injuries), random: random);
-    }
-    for (final entry in leagues.entries) {
-      final rounds = entry.value.rounds;
-      leagueWeeks[entry.key] = [for (var r = 0; r < rounds; r++) firstLeagueWeek + r * (lastLeagueWeek - firstLeagueWeek + 1) ~/ rounds];
-    }
+  Career({required this.world, required String userClubId, required this.random}) : _userClubId = userClubId {
+    finances = Finances(balance: _initialBalance(userClubId));
+    development = ClubDevelopment(club: club, finances: finances);
+    market = TransferMarket(world: world, random: random, userClubId: userClubId, finances: finances);
+    injuries.durationFactor = (player) {
+      final club = world.clubs[player.clubId];
+      return club == null ? 1.0 : DevelopmentRules.injuryDurationFactor(club);
+    };
     coefficients = Coefficients.initial(world);
-    europe = EuropeanSeason(
-      world: world,
-      coefficients: coefficients,
-      domesticRankings: DomesticRankings.estimate(world, random),
-      random: random,
-      injuries: injuries,
-      play: _play,
-      lineupFor: _lineupFor,
-    );
-    selection = _automaticSelection(world.squad(userClubId));
+    _startSeason(rankings: DomesticRankings.estimate(world, random), holders: const {});
   }
 
   static const firstLeagueWeek = 5;
@@ -81,26 +132,225 @@ class Career {
   static const lastWeek = EuropeanSeason.lastWeek;
 
   final World world;
-  final String userClubId;
+  String _userClubId;
   final Random random;
   final Injuries injuries = Injuries();
   final Map<String, LeagueSeason> leagues = {};
   final Map<String, List<int>> leagueWeeks = {};
   late final Coefficients coefficients;
-  late final EuropeanSeason europe;
+  late EuropeanSeason europe;
   late TeamSelection selection;
+  late Finances finances;
+  late ClubDevelopment development;
+  late TransferMarket market;
   final List<PlayedUserMatch> userMatches = [];
+  final List<SeasonSummary> history = [];
+  final List<NewsItem> news = [];
+  CareerPhase phase = CareerPhase.season;
+  int seasonNumber = 1;
+  int boardConfidence = Board.initialConfidence;
+  int expectedPosition = 1;
+  SeasonSummary? lastSummary;
 
   int week = 1;
   bool _europeDone = false;
   UserMatch? _pending;
   MatchResult? _userResult;
+  int _prizeMoneyPaid = 0;
+  Map<String, List<String>> _nextRankings = const {};
+  Map<CompetitionType, String?> _holders = const {};
+
+  String get userClubId => _userClubId;
 
   Club get club => world.clubs[userClubId]!;
 
   LeagueSeason get league => leagues[club.leagueId]!;
 
   bool get isFinished => week > lastWeek;
+
+  bool get transferWindowOpen => TransferRules.isWindowOpen(week);
+
+  DateTime get date => world.seasonStart.add(Duration(days: 7 * (week - 1)));
+
+  int _initialBalance(String clubId) =>
+      FinanceRules.initialBalance(world.clubs[clubId]!, world.squad(clubId).fold(0, (sum, p) => sum + p.value));
+
+  void _startSeason({required Map<String, List<String>> rankings, required Map<CompetitionType, String?> holders}) {
+    leagues.clear();
+    leagueWeeks.clear();
+    injuries.clear();
+    for (final league in world.leagues.values.where((l) => !l.pool)) {
+      leagues[league.id] =
+          LeagueSeason(world: world, league: league, availability: Availability(injuries: injuries), random: random);
+    }
+    for (final entry in leagues.entries) {
+      final rounds = entry.value.rounds;
+      leagueWeeks[entry.key] = [
+        for (var r = 0; r < rounds; r++) firstLeagueWeek + r * (lastLeagueWeek - firstLeagueWeek + 1) ~/ rounds
+      ];
+    }
+    europe = EuropeanSeason(
+      world: world,
+      coefficients: coefficients,
+      domesticRankings: rankings,
+      random: random,
+      holders: holders,
+      injuries: injuries,
+      play: _play,
+      lineupFor: _lineupFor,
+    );
+    week = 1;
+    _europeDone = false;
+    _pending = null;
+    _userResult = null;
+    _prizeMoneyPaid = 0;
+    userMatches.clear();
+    finances.startSeason();
+    market
+      ..incoming.clear()
+      ..agreedFees.clear()
+      ..history.clear()
+      ..invalidateStrength()
+      ..setWageBudget();
+    selection = _automaticSelection(world.squad(userClubId));
+    _setExpectation();
+    phase = CareerPhase.season;
+  }
+
+  void _setExpectation() {
+    final ids = [...world.leagues[club.leagueId]!.clubIds]
+      ..sort((a, b) => market.clubStrength(b).compareTo(market.clubStrength(a)));
+    expectedPosition = ids.indexOf(userClubId) + 1;
+  }
+
+  void _addNews(String text) => news.add(NewsItem(week, text));
+
+  void _endOfWeek() {
+    final league = world.leagues[club.leagueId]!;
+    finances
+      ..record(week, LedgerKind.playerWages, FinanceRules.weeklyPlayerWages(world.squad(userClubId)))
+      ..record(week, LedgerKind.broadcast, FinanceRules.seasonBroadcast(league, club) ~/ lastWeek)
+      ..record(week, LedgerKind.sponsorship, FinanceRules.seasonSponsorship(club) ~/ lastWeek);
+    final prize = europe.prizeMoney[userClubId] ?? 0;
+    if (prize > _prizeMoneyPaid) {
+      finances.record(week, LedgerKind.prizeMoney, prize - _prizeMoneyPaid);
+      _prizeMoneyPaid = prize;
+    }
+    for (final project in development.advanceWeek(week)) {
+      _addNews('${project.facility.displayName} ${project.targetLevel}. seviyeye yükseltildi.');
+    }
+    final offersBefore = market.incoming.length;
+    market.advanceWeek(week + 1);
+    if (market.incoming.length > offersBefore) _addNews('Oyuncuların için yeni transfer teklifleri var.');
+  }
+
+  SeasonSummary endSeason() {
+    if (!isFinished || phase != CareerPhase.season) throw StateError('Season is not over');
+    final table = league.table;
+    final position = table.positionOf(userClubId);
+    final leagueSize = table.standings.length;
+    final championId = table.standings.first.clubId;
+    final scorers = league.topScorers(limit: 1);
+    final europeanCompetition = europeanCompetitionOf(userClubId);
+    final europeStatus = europeanCompetition == null ? null : _europeStatus(europeanCompetition);
+    final europeanTrophy = europe.winners.values.contains(userClubId);
+    _holders = europe.close();
+    _nextRankings = {
+      for (final l in world.leagues.values)
+        if (!l.pool && l.tier == 1 && l.country != null && leagues[l.id] != null)
+          l.country!: DomesticRankings.fromTable(leagues[l.id]!.table),
+    };
+    final leagueId = club.leagueId;
+    final seasonEnd = SeasonEnd(world: world, random: random);
+    final movements = seasonEnd.promoteAndRelegate(leagues);
+    seasonEnd.adjustReputations(leagues, movements);
+    final move = movements.where((m) => m.clubId == userClubId).firstOrNull;
+    final relegated = move != null && world.leagues[move.toLeagueId]!.tier > world.leagues[move.fromLeagueId]!.tier;
+    final verdict = Board.evaluate(
+      expected: expectedPosition,
+      actual: position,
+      leagueSize: leagueSize,
+      confidence: boardConfidence,
+      relegated: relegated,
+      promoted: move != null && !relegated,
+      champion: championId == userClubId,
+      financialResult: finances.seasonResult,
+      europeanTrophy: europeanTrophy,
+    );
+    boardConfidence = verdict.confidence;
+    final season = world.season;
+    final growth = GrowthReport();
+    final players = PlayerGrowth(world: world, random: random)..ageSeason(growth);
+    world.advanceSeason();
+    final leftOnFree = seasonEnd.expireContracts(userClubId: userClubId, newSeasonStart: world.seasonStart);
+    players
+      ..retire(growth, protectedClubId: userClubId)
+      ..youthIntake(growth, seasonNumber: seasonNumber);
+    final emergencySignings = seasonEnd.fillSquads(userClubId: userClubId);
+    seasonEnd.trimFreeAgents();
+    final summary = SeasonSummary(
+      season: season,
+      clubId: userClubId,
+      leagueId: leagueId,
+      position: position,
+      leagueSize: leagueSize,
+      championId: championId,
+      movements: movements,
+      europe: europeStatus,
+      europeanWinners: _holders,
+      topScorer: scorers.isEmpty ? null : (scorers.first.key, scorers.first.value.goals),
+      financialResult: finances.seasonResult,
+      verdict: verdict,
+      leftOnFree: leftOnFree,
+      emergencySignings: emergencySignings,
+      growth: growth,
+      jobOffers: _jobOffers(verdict, position),
+    );
+    history.add(summary);
+    lastSummary = summary;
+    seasonNumber++;
+    phase = verdict.fired ? CareerPhase.unemployed : CareerPhase.seasonOver;
+    return summary;
+  }
+
+  String _europeStatus(EuropeanCompetition competition) {
+    final id = userClubId;
+    if (competition.winner == id) return '${competition.type.displayName} şampiyonu';
+    final stage = competition.furthestStage[id];
+    return '${competition.type.displayName}: ${stage?.displayName ?? Stage.qualifying.displayName}';
+  }
+
+  List<String> _jobOffers(BoardVerdict verdict, int position) {
+    final overachieved = verdict.expected - verdict.actual >= 3 || position == 1;
+    if (!verdict.fired && !overachieved) return const [];
+    final own = club.reputation;
+    final candidates = [
+      for (final c in world.clubs.values)
+        if (c.id != userClubId &&
+            world.leagues[c.leagueId]!.playable &&
+            (verdict.fired
+                ? c.reputation < own && c.reputation >= own - 6
+                : c.reputation > own && c.reputation <= own + 5))
+          c.id,
+    ]..shuffle(random);
+    return candidates.take(verdict.fired ? 3 : 2).toList();
+  }
+
+  void takeJob(String clubId) {
+    if (phase == CareerPhase.season) throw StateError('Jobs change between seasons');
+    _userClubId = clubId;
+    finances = Finances(balance: _initialBalance(clubId));
+    development = ClubDevelopment(club: club, finances: finances);
+    market = TransferMarket(world: world, random: random, userClubId: clubId, finances: finances)..setWageBudget();
+    boardConfidence = Board.initialConfidence;
+    phase = CareerPhase.seasonOver;
+    _addNews('${club.name} ile anlaştın.');
+  }
+
+  void startNextSeason() {
+    if (phase != CareerPhase.seasonOver) throw StateError('Cannot start a new season now');
+    _startSeason(rankings: DomesticRankings.estimate(world, random, known: _nextRankings), holders: _holders);
+  }
 
   UserMatch? get pending => _pending;
 
@@ -122,6 +372,7 @@ class Career {
       ];
       if (due.isEmpty) {
         injuries.advanceWeek();
+        _endOfWeek();
         week++;
         _europeDone = false;
         continue;
@@ -143,6 +394,9 @@ class Career {
     if (match == null) throw StateError('No pending match');
     _userResult = result;
     userMatches.add(PlayedUserMatch(match, result));
+    if (match.userIsHome && !match.request.neutralVenue) {
+      finances.record(week, LedgerKind.matchday, FinanceRules.matchdayRevenue(club, european: match.stage != null));
+    }
     _pending = null;
   }
 
@@ -186,7 +440,8 @@ class Career {
         final userIsHome = scheduled.homeClubId == userClubId;
         final opponentId = userIsHome ? scheduled.awayClubId : scheduled.homeClubId;
         final mine = userLineup(competition.isAvailable);
-        final theirs = LineupPicker(world.weights).pickBest(world.squad(opponentId), available: competition.isAvailable);
+        final theirs =
+            LineupPicker(world.weights).pickBest(world.squad(opponentId), available: competition.isAvailable);
         return UserMatch(
           week: week,
           competitionId: competition.type.id,
@@ -210,7 +465,8 @@ class Career {
 
   MatchResult _play(MatchRequest request) {
     final result = _userResult;
-    if (result != null && result.homeClubId == request.homeClubId && result.awayClubId == request.awayClubId) return result;
+    if (result != null && result.homeClubId == request.homeClubId && result.awayClubId == request.awayClubId)
+      return result;
     return quickMatch(request, world.weights, random);
   }
 
@@ -218,7 +474,9 @@ class Career {
     if (club.id != userClubId) return null;
     final result = _userResult;
     if (result == null) return null;
-    return userMatches.last.match.userIsHome ? userMatches.last.match.request.homeLineup : userMatches.last.match.request.awayLineup;
+    return userMatches.last.match.userIsHome
+        ? userMatches.last.match.request.homeLineup
+        : userMatches.last.match.request.awayLineup;
   }
 
   TeamSelection _automaticSelection(List<Player> squad, {bool Function(Player)? available}) {
@@ -240,7 +498,7 @@ class Career {
     final seen = <Player>{};
     final kept = List<Player?>.generate(positions.length, (i) {
       final chosen = i < selection.starters.length ? selection.starters[i] : null;
-      return chosen != null && available(chosen) && seen.add(chosen) ? chosen : null;
+      return chosen != null && chosen.clubId == userClubId && available(chosen) && seen.add(chosen) ? chosen : null;
     });
     final used = <Player>{...kept.whereType<Player>()};
     final starters = <LineupSlot>[];
@@ -250,7 +508,8 @@ class Career {
       used.add(player);
       starters.add(LineupSlot(position, player));
     }
-    final rest = squad.where((p) => available(p) && !used.contains(p)).toList()..sort((a, b) => _bestRating(b).compareTo(_bestRating(a)));
+    final rest = squad.where((p) => available(p) && !used.contains(p)).toList()
+      ..sort((a, b) => _bestRating(b).compareTo(_bestRating(a)));
     final bench = <Player>[
       ...rest.where((p) => p.isGoalkeeper).take(1),
       ...rest.where((p) => !p.isGoalkeeper).take(picker.benchSize - 1),
@@ -275,7 +534,8 @@ class Career {
 
   List<String> europeanCompetitionsOf(String clubId) => [
         for (final competition in europe.competitions.values)
-          if (competition.qualifyingEntrants.contains(clubId) || competition.leaguePhaseEntrants.contains(clubId)) competition.type.displayName,
+          if (competition.qualifyingEntrants.contains(clubId) || competition.leaguePhaseEntrants.contains(clubId))
+            competition.type.displayName,
       ];
 
   EuropeanCompetition? europeanCompetitionOf(String clubId) {

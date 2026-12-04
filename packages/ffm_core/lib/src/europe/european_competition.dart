@@ -122,7 +122,8 @@ class EuropeanCompetition {
       if (attempt < 199 && pairs.any((p) => _country(p.$1) == _country(p.$2))) continue;
       for (final (a, b) in pairs) {
         final aHome = _random.nextBool();
-        qualifyingTies.add(Tie(firstLegHome: aHome ? a : b, firstLegAway: aHome ? b : a, label: Stage.qualifying.displayName));
+        qualifyingTies
+            .add(Tie(firstLegHome: aHome ? a : b, firstLegAway: aHome ? b : a, label: Stage.qualifying.displayName));
       }
       return;
     }
@@ -139,7 +140,8 @@ class EuropeanCompetition {
     if (holder != null && ordered.remove(holder)) ordered.insert(0, holder);
     final size = CompetitionType.leaguePhaseClubs ~/ type.pots;
     pots = [for (var p = 0; p < type.pots; p++) ordered.sublist(p * size, (p + 1) * size)];
-    leaguePhaseFixtures = LeaguePhaseDraw.relaxed(pots, _country, _random)..sort((a, b) => a.matchday.compareTo(b.matchday));
+    leaguePhaseFixtures = LeaguePhaseDraw.relaxed(pots, _country, _random)
+      ..sort((a, b) => a.matchday.compareTo(b.matchday));
     table = LeaguePhaseTable(leaguePhaseEntrants, coefficients.club);
     final prizes = UefaRules.prizes[type]!;
     final points = UefaRules.coefficientPoints[type]!;
@@ -154,27 +156,39 @@ class EuropeanCompetition {
   List<ScheduledMatch> scheduledFor(int week) {
     ScheduledMatch leg(Tie tie, Stage stage, int leg) {
       if (tie.singleMatch) {
-        return ScheduledMatch(homeClubId: tie.firstLegHome, awayClubId: tie.firstLegAway, stage: stage, knockout: const KnockoutContext(), neutralVenue: true);
+        return ScheduledMatch(
+            homeClubId: tie.firstLegHome,
+            awayClubId: tie.firstLegAway,
+            stage: stage,
+            knockout: const KnockoutContext(),
+            neutralVenue: true);
       }
       return leg == 0
           ? ScheduledMatch(homeClubId: tie.firstLegHome, awayClubId: tie.firstLegAway, stage: stage)
-          : ScheduledMatch(homeClubId: tie.firstLegAway, awayClubId: tie.firstLegHome, stage: stage, knockout: tie.secondLegContext());
+          : ScheduledMatch(
+              homeClubId: tie.firstLegAway,
+              awayClubId: tie.firstLegHome,
+              stage: stage,
+              knockout: tie.secondLegContext());
     }
 
     final qualifyingLeg = UefaRules.qualifyingWeeks.indexOf(week);
-    if (stage == Stage.qualifying && qualifyingLeg >= 0) return [for (final t in qualifyingTies) leg(t, Stage.qualifying, qualifyingLeg)];
+    if (stage == Stage.qualifying && qualifyingLeg >= 0)
+      return [for (final t in qualifyingTies) leg(t, Stage.qualifying, qualifyingLeg)];
     final matchday = UefaRules.leaguePhaseWeeks[type]!.indexOf(week) + 1;
     if (stage == Stage.leaguePhase && matchday > 0) {
       return [
         for (final f in leaguePhaseFixtures.where((f) => f.matchday == matchday))
-          ScheduledMatch(homeClubId: f.homeClubId, awayClubId: f.awayClubId, stage: Stage.leaguePhase, matchday: matchday),
+          ScheduledMatch(
+              homeClubId: f.homeClubId, awayClubId: f.awayClubId, stage: Stage.leaguePhase, matchday: matchday),
       ];
     }
     if (stage.isKnockout && stage != Stage.finalMatch) {
       final index = UefaRules.knockoutWeeks[stage]!.indexOf(week);
       if (index >= 0) return [for (final t in knockoutTies[stage]!) leg(t, stage, index)];
     }
-    if (stage == Stage.finalMatch && week == UefaRules.finalWeek[type]) return [leg(knockoutTies[Stage.finalMatch]!.single, stage, 0)];
+    if (stage == Stage.finalMatch && week == UefaRules.finalWeek[type])
+      return [leg(knockoutTies[Stage.finalMatch]!.single, stage, 0)];
     return const [];
   }
 
@@ -302,7 +316,8 @@ class EuropeanCompetition {
   late List<(int, int)> _playoffGroupOf;
   late List<String> _bracketSeeds;
 
-  Tie _seededTie(String higher, String lower, Stage stage) => Tie(firstLegHome: lower, firstLegAway: higher, label: stage.displayName);
+  Tie _seededTie(String higher, String lower, Stage stage) =>
+      Tie(firstLegHome: lower, firstLegAway: higher, label: stage.displayName);
 
   void _drawKnockoutPlayoff() {
     _ranking = [for (final row in table!.standings) row.clubId];
@@ -388,7 +403,9 @@ class EuropeanCompetition {
         next = Stage.finalMatch;
         final a = ties[0].winner!, b = ties[1].winner!;
         final aFirst = _random.nextBool();
-        nextTies = [Tie(firstLegHome: aFirst ? a : b, firstLegAway: aFirst ? b : a, singleMatch: true, label: next.displayName)];
+        nextTies = [
+          Tie(firstLegHome: aFirst ? a : b, firstLegAway: aFirst ? b : a, singleMatch: true, label: next.displayName)
+        ];
       default:
         throw StateError('Unexpected stage $finished');
     }
@@ -397,9 +414,13 @@ class EuropeanCompetition {
     stage = next;
   }
 
-  Tie _orderedTie(String a, String b, Stage stage) => _rank(a) < _rank(b) ? _seededTie(a, b, stage) : _seededTie(b, a, stage);
+  Tie _orderedTie(String a, String b, Stage stage) =>
+      _rank(a) < _rank(b) ? _seededTie(a, b, stage) : _seededTie(b, a, stage);
 
   List<Club> clubsIn(Stage stage) => [
-        for (final t in knockoutTies[stage] ?? const <Tie>[]) ...[world.clubs[t.firstLegHome]!, world.clubs[t.firstLegAway]!]
+        for (final t in knockoutTies[stage] ?? const <Tie>[]) ...[
+          world.clubs[t.firstLegHome]!,
+          world.clubs[t.firstLegAway]!
+        ]
       ];
 }

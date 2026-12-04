@@ -4,7 +4,10 @@ import '../model/world.dart';
 import 'uefa_rules.dart';
 
 class Coefficients {
-  Coefficients({required Map<String, List<double>> associations, required Map<String, List<double>> clubs, required this.clubCountry})
+  Coefficients(
+      {required Map<String, List<double>> associations,
+      required Map<String, List<double>> clubs,
+      required this.clubCountry})
       : _associations = associations,
         _clubs = clubs;
 
@@ -15,10 +18,15 @@ class Coefficients {
       if (country != null) clubCountry[club.id] = country;
     }
     return Coefficients(
-      associations: {for (final e in UefaRules.associationSeeds.entries) e.key: List.filled(seasons, e.value / seasons, growable: true)},
+      associations: {
+        for (final e in UefaRules.associationSeeds.entries)
+          e.key: List.filled(seasons, e.value / seasons, growable: true)
+      },
       clubs: {
         for (final club in world.clubs.values)
-          club.id: List.filled(seasons, (UefaRules.clubSeeds[club.id] ?? min(30.0, 0.6 * pow(1.22, club.reputation))) / seasons, growable: true)
+          club.id: List.filled(
+              seasons, (UefaRules.clubSeeds[club.id] ?? min(30.0, 0.6 * pow(1.22, club.reputation))) / seasons,
+              growable: true)
       },
       clubCountry: clubCountry,
     );

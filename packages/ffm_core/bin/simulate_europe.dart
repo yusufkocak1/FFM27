@@ -16,14 +16,18 @@ void main(List<String> args) {
   String money(int amount) => '€${(amount / 1e6).toStringAsFixed(1)}M';
 
   for (var year = 1; year <= seasons; year++) {
-    final europe = EuropeanSeason(world: world, coefficients: coefficients, domesticRankings: rankings, random: random, holders: holders);
+    final europe = EuropeanSeason(
+        world: world, coefficients: coefficients, domesticRankings: rankings, random: random, holders: holders);
     print('════════ Avrupa sezonu $year ════════');
     if (europe.performanceSpotCountries.isNotEmpty) {
       print('Avrupa performans kontenjanı: ${europe.performanceSpotCountries.join(', ')}');
     }
     print('\n$focus temsilcileri');
     for (final type in CompetitionType.values) {
-      for (final (list, path) in [(europe.qualification.direct[type]!, 'lig aşaması'), (europe.qualification.qualifying[type]!, 'eleme turu')]) {
+      for (final (list, path) in [
+        (europe.qualification.direct[type]!, 'lig aşaması'),
+        (europe.qualification.qualifying[type]!, 'eleme turu')
+      ]) {
         for (final id in list.where((id) => coefficients.clubCountry[id] == focus)) {
           print('  ${name(id).padRight(24)} ${type.displayName} ($path) · ${europe.qualification.reasons[id]}');
         }
@@ -34,7 +38,8 @@ void main(List<String> args) {
     for (final type in CompetitionType.values) {
       final competition = europe[type];
       print('\n── ${type.displayName} ──');
-      for (final tie in competition.qualifyingTies.where((t) => [t.firstLegHome, t.firstLegAway].any((id) => coefficients.clubCountry[id] == focus))) {
+      for (final tie in competition.qualifyingTies
+          .where((t) => [t.firstLegHome, t.firstLegAway].any((id) => coefficients.clubCountry[id] == focus))) {
         print('  Eleme: ${_tie(tie, name)}');
       }
       print('  Lig aşaması (ilk 8 doğrudan son 16, 9-24 play-off)');
@@ -45,7 +50,13 @@ void main(List<String> args) {
         print(
             '  ${'${i + 1}'.padLeft(2)}. ${name(row.clubId).padRight(24)} ${row.won}G ${row.drawn}B ${row.lost}M  ${gd.padLeft(3)}  ${row.points} P${mine ? '  ◄' : ''}');
       }
-      for (final stage in [Stage.knockoutPlayoff, Stage.roundOf16, Stage.quarterFinal, Stage.semiFinal, Stage.finalMatch]) {
+      for (final stage in [
+        Stage.knockoutPlayoff,
+        Stage.roundOf16,
+        Stage.quarterFinal,
+        Stage.semiFinal,
+        Stage.finalMatch
+      ]) {
         print('  ${stage.displayName}');
         for (final tie in competition.knockoutTies[stage]!) {
           print('    ${_tie(tie, name)}');
@@ -55,22 +66,28 @@ void main(List<String> args) {
     }
 
     print('\n$focus kulüplerinin Avrupa geliri');
-    final prizes = europe.prizeMoney.entries.where((e) => coefficients.clubCountry[e.key] == focus).toList()..sort((a, b) => b.value.compareTo(a.value));
+    final prizes = europe.prizeMoney.entries.where((e) => coefficients.clubCountry[e.key] == focus).toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     for (final e in prizes) {
-      print('  ${name(e.key).padRight(24)} ${money(e.value)}  (sezon katsayı puanı ${coefficients.seasonPoints(e.key).toStringAsFixed(1)})');
+      print(
+          '  ${name(e.key).padRight(24)} ${money(e.value)}  (sezon katsayı puanı ${coefficients.seasonPoints(e.key).toStringAsFixed(1)})');
     }
 
     holders = europe.close();
     final ranking = coefficients.associationRanking();
     print('\nÜlke sıralaması (5 yıllık katsayı)');
     for (final (i, country) in ranking.indexed) {
-      if (i < 10 || country == focus) print('  ${'${i + 1}'.padLeft(2)}. ${country.padRight(16)} ${coefficients.association(country).toStringAsFixed(3)}');
+      if (i < 10 || country == focus)
+        print(
+            '  ${'${i + 1}'.padLeft(2)}. ${country.padRight(16)} ${coefficients.association(country).toStringAsFixed(3)}');
     }
     print('');
 
     final known = <String, List<String>>{};
-    for (final league in world.leagues.values.where((l) => l.tier == 1 && UefaRules.associationSeeds.containsKey(l.country))) {
-      final season = LeagueSeason(world: world, league: league, availability: Availability(), random: random)..playToEnd();
+    for (final league
+        in world.leagues.values.where((l) => l.tier == 1 && UefaRules.associationSeeds.containsKey(l.country))) {
+      final season = LeagueSeason(world: world, league: league, availability: Availability(), random: random)
+        ..playToEnd();
       known[league.country!] = DomesticRankings.fromTable(season.table);
     }
     rankings = DomesticRankings.estimate(world, random, known: known);
@@ -79,9 +96,12 @@ void main(List<String> args) {
 
 String _tie(Tie tie, String Function(String) name) {
   final first = tie.firstLeg!, second = tie.secondLeg;
-  final legs = second == null ? '${first.homeGoals}-${first.awayGoals}' : '${first.homeGoals}-${first.awayGoals}, ${second.awayGoals}-${second.homeGoals}';
+  final legs = second == null
+      ? '${first.homeGoals}-${first.awayGoals}'
+      : '${first.homeGoals}-${first.awayGoals}, ${second.awayGoals}-${second.homeGoals}';
   final last = second ?? first;
-  final extra = last.wentToPenalties ? ' pen. ${last.homePenalties}-${last.awayPenalties}' : (last.extraTime ? ' uzt.' : '');
+  final extra =
+      last.wentToPenalties ? ' pen. ${last.homePenalties}-${last.awayPenalties}' : (last.extraTime ? ' uzt.' : '');
   final total = second == null ? '' : ' (toplam ${tie.goalsFor(tie.firstLegHome)}-${tie.goalsFor(tie.firstLegAway)})';
   return '${name(tie.firstLegHome)} - ${name(tie.firstLegAway)}  $legs$total$extra  → ${name(tie.winner!)}';
 }

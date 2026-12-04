@@ -21,6 +21,7 @@ void main(List<String> args) {
   }
   print('Sezon: ${sw.elapsedMilliseconds} ms');
   final standings = career.league.table.standings;
-  print('${career.club.name} ${standings.indexWhere((r) => r.clubId == clubId) + 1}. sırada, şampiyon ${name(standings.first.clubId)}');
+  print(
+      '${career.club.name} ${standings.indexWhere((r) => r.clubId == clubId) + 1}. sırada, şampiyon ${name(standings.first.clubId)}');
   career.europe.winners.forEach((type, id) => print('${type.displayName}: ${id == null ? '-' : name(id)}'));
 }

@@ -4,13 +4,18 @@ import '../model/player.dart';
 class Injuries {
   final Map<Player, int> _weeks = {};
 
+  double Function(Player player)? durationFactor;
+
+  void clear() => _weeks.clear();
+
   bool isInjured(Player player) => _weeks.containsKey(player);
 
   int? weeksLeft(Player player) => _weeks[player];
 
   void apply(MatchResult result) {
     for (final injury in result.injuries) {
-      _weeks[injury.player] = injury.weeks;
+      final factor = durationFactor?.call(injury.player) ?? 1.0;
+      _weeks[injury.player] = (injury.weeks * factor).round().clamp(1, 52);
     }
   }
 

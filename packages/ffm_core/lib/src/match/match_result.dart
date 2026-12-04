@@ -84,7 +84,8 @@ class MatchResult {
 
   bool get wentToPenalties => homePenalties != null;
 
-  String? get penaltyWinnerClubId => homePenalties == null ? null : (homePenalties! > awayPenalties! ? homeClubId : awayClubId);
+  String? get penaltyWinnerClubId =>
+      homePenalties == null ? null : (homePenalties! > awayPenalties! ? homeClubId : awayClubId);
 
   @override
   String toString() =>

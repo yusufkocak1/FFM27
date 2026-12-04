@@ -39,13 +39,17 @@ class QuickMatch {
       final opponentLineup = isHome ? awayLineup : homeLineup;
       final pitch = isHome ? homePitch : awayPitch;
       final keeper = opponentLineup.starters.where((s) => s.position == Position.gk).firstOrNull?.player;
-      final rate = MatchModel.shotRate(own, opponent, ownLineup.tactic, opponentLineup.tactic, home: isHome && !neutralVenue);
+      final rate =
+          MatchModel.shotRate(own, opponent, ownLineup.tactic, opponentLineup.tactic, home: isHome && !neutralVenue);
 
       void shot(ShotKind kind) {
-        final shooter = kind == ShotKind.penalty ? MatchModel.pickPenaltyTaker(pitch) : MatchModel.pickShooter(pitch, kind, random);
+        final shooter =
+            kind == ShotKind.penalty ? MatchModel.pickPenaltyTaker(pitch) : MatchModel.pickShooter(pitch, kind, random);
         if (shooter == null || random.nextDouble() >= MatchModel.conversion(shooter, keeper, kind)) return;
         score[side] = score[side]! + 1;
-        final assist = kind == ShotKind.penalty || random.nextDouble() > MatchModel.assistShare ? null : MatchModel.pickAssist(pitch, shooter, kind, random);
+        final assist = kind == ShotKind.penalty || random.nextDouble() > MatchModel.assistShare
+            ? null
+            : MatchModel.pickAssist(pitch, shooter, kind, random);
         goals.add(MatchEvent(
           minute: 1 + random.nextInt(90),
           type: kind == ShotKind.penalty ? MatchEventType.penaltyGoal : MatchEventType.goal,
@@ -61,7 +65,9 @@ class QuickMatch {
         for (var i = _poisson(random, minutes * rate); i > 0; i--) {
           shot(MatchModel.pickShotKind(random));
         }
-        for (var i = _poisson(random, minutes * MatchModel.penaltyPerMinute * rate / MatchModel.shotsPerMinute); i > 0; i--) {
+        for (var i = _poisson(random, minutes * MatchModel.penaltyPerMinute * rate / MatchModel.shotsPerMinute);
+            i > 0;
+            i--) {
           shot(ShotKind.penalty);
         }
         for (var g = before; g < goals.length; g++) {

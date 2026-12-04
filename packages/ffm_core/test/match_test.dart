@@ -24,7 +24,8 @@ void main() {
   test('is deterministic for a seed', () {
     final a = simulation(7)..playToEnd();
     final b = simulation(7)..playToEnd();
-    expect(a.events.map((e) => '${e.clock}${e.type}${e.player?.id}'), b.events.map((e) => '${e.clock}${e.type}${e.player?.id}'));
+    expect(a.events.map((e) => '${e.clock}${e.type}${e.player?.id}'),
+        b.events.map((e) => '${e.clock}${e.type}${e.player?.id}'));
   });
 
   test('score matches goal events and the match ends after 90 minutes', () {
@@ -38,7 +39,11 @@ void main() {
       expect(sim.events.last.minute, 90);
       for (final side in [sim.home, sim.away]) {
         expect(side.substitutionsUsed, lessThanOrEqualTo(MatchSideState.maxSubstitutions));
-        expect(side.slots.length, 11 - side.sentOff.length - side.injuries.where((i) => side.substitutedOff.contains(i.player) == false).length);
+        expect(
+            side.slots.length,
+            11 -
+                side.sentOff.length -
+                side.injuries.where((i) => side.substitutedOff.contains(i.player) == false).length);
       }
     }
   });

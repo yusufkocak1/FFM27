@@ -21,15 +21,21 @@ class World {
         season: json['season'] as String,
         seasonStart: DateTime.parse(json['seasonStart'] as String),
         weights: PositionWeights.fromJson(json['positionWeights'] as Map<String, dynamic>),
-        leagues: {for (final l in json['leagues'] as List) (l['id'] as String): League.fromJson(l as Map<String, dynamic>)},
+        leagues: {
+          for (final l in json['leagues'] as List) (l['id'] as String): League.fromJson(l as Map<String, dynamic>)
+        },
         clubs: {for (final c in json['clubs'] as List) (c['id'] as String): Club.fromJson(c as Map<String, dynamic>)},
-        players: {for (final p in json['players'] as List) (p['id'] as String): Player.fromJson(p as Map<String, dynamic>)},
+        players: {
+          for (final p in json['players'] as List) (p['id'] as String): Player.fromJson(p as Map<String, dynamic>)
+        },
       );
 
   factory World.parse(String source) => World.fromJson(jsonDecode(source) as Map<String, dynamic>);
 
-  final String season;
-  final DateTime seasonStart;
+  static const freeAgentsId = 'free';
+
+  String season;
+  DateTime seasonStart;
   final PositionWeights weights;
   final Map<String, League> leagues;
   final Map<String, Club> clubs;
@@ -46,6 +52,24 @@ class World {
   List<Player> squad(String clubId) => List.unmodifiable(_squads[clubId] ?? const []);
 
   List<Club> clubsOf(String leagueId) => [for (final id in leagues[leagueId]!.clubIds) clubs[id]!];
+
+  List<Player> get freeAgents => squad(freeAgentsId);
+
+  void addPlayer(Player player) {
+    players[player.id] = player;
+    _squads.putIfAbsent(player.clubId, () => []).add(player);
+  }
+
+  void removePlayer(Player player) {
+    players.remove(player.id);
+    _squads[player.clubId]?.remove(player);
+  }
+
+  void advanceSeason() {
+    seasonStart = DateTime(seasonStart.year + 1, seasonStart.month, seasonStart.day);
+    final start = seasonStart.year;
+    season = '$start-${((start + 1) % 100).toString().padLeft(2, '0')}';
+  }
 
   void movePlayer(Player player, String toClubId) {
     _squads[player.clubId]?.remove(player);

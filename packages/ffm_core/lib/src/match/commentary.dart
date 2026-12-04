@@ -32,8 +32,9 @@ class Commentary {
         ]),
       MatchEventType.miss => _missLine(e, player),
       MatchEventType.yellowCard => '$player sarı kart gördü.',
-      MatchEventType.redCard =>
-        e.secondYellow ? '$player ikinci sarıdan kırmızı kart gördü! ${_team(e.side)} 10 kişi kaldı.' : 'Kırmızı kart! $player oyundan atıldı.',
+      MatchEventType.redCard => e.secondYellow
+          ? '$player ikinci sarıdan kırmızı kart gördü! ${_team(e.side)} 10 kişi kaldı.'
+          : 'Kırmızı kart! $player oyundan atıldı.',
       MatchEventType.injury => '$player sakatlandı. (${e.injuryWeeks} hafta)',
       MatchEventType.substitution => 'Oyuncu değişikliği (${_team(e.side)}): $player girdi, $other çıktı.',
       MatchEventType.tacticChange => '${_team(e.side)} taktik değiştirdi.',
@@ -48,8 +49,10 @@ class Commentary {
 
   String _goalLine(MatchEvent e, String player) => switch (e.shotKind) {
         ShotKind.header => _pick(['GOL! $player kafayla ağları sarstı!', 'GOL! Ortaya $player yükseldi, top ağlarda!']),
-        ShotKind.longShot => _pick(['GOL! $player uzaktan füzeyi gönderdi!', 'GOL! Ceza sahası dışından $player, muhteşem!']),
-        ShotKind.oneOnOne => _pick(['GOL! $player kaleciyle karşı karşıya kaldı ve affetmedi!', 'GOL! $player kaleciyi geçti ve boş kaleye!']),
+        ShotKind.longShot =>
+          _pick(['GOL! $player uzaktan füzeyi gönderdi!', 'GOL! Ceza sahası dışından $player, muhteşem!']),
+        ShotKind.oneOnOne => _pick(
+            ['GOL! $player kaleciyle karşı karşıya kaldı ve affetmedi!', 'GOL! $player kaleciyi geçti ve boş kaleye!']),
         _ => _pick(['GOL! $player topu ağlara gönderdi!', 'GOL! $player ceza sahası içinde fırsatı değerlendirdi!']),
       };
 

@@ -12,7 +12,8 @@ import 'qualification.dart';
 import 'uefa_rules.dart';
 
 class DomesticRankings {
-  static Map<String, List<String>> estimate(World world, Random random, {double noise = 0.35, Map<String, List<String>> known = const {}}) {
+  static Map<String, List<String>> estimate(World world, Random random,
+      {double noise = 0.35, Map<String, List<String>> known = const {}}) {
     final picker = LineupPicker(world.weights);
     final strength = <String, double>{};
     final byCountry = <String, List<String>>{};
@@ -26,7 +27,8 @@ class DomesticRankings {
       byCountry.putIfAbsent(country, () => []).add(club.id);
     }
     return {
-      for (final entry in byCountry.entries) entry.key: known[entry.key] ?? (entry.value..sort((a, b) => strength[b]!.compareTo(strength[a]!))),
+      for (final entry in byCountry.entries)
+        entry.key: known[entry.key] ?? (entry.value..sort((a, b) => strength[b]!.compareTo(strength[a]!))),
     };
   }
 

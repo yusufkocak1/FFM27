@@ -12,7 +12,9 @@ void main() {
     var matches = 0, goals = 0, homeWins = 0, draws = 0, topGoals = 0;
     final positions = <String, List<int>>{};
     for (var seed = 0; seed < 4; seed++) {
-      final season = LeagueSeason(world: world, league: world.leagues['tr1']!, availability: Availability(), random: Random(seed))..playToEnd();
+      final season =
+          LeagueSeason(world: world, league: world.leagues['tr1']!, availability: Availability(), random: Random(seed))
+            ..playToEnd();
       expect(season.results, hasLength(18 * 17));
       for (final row in season.table.standings) {
         expect(row.played, 34);

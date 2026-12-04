@@ -2,7 +2,8 @@ import 'player.dart';
 import 'position.dart';
 
 class PositionWeights {
-  PositionWeights(this._weights) : _totals = {for (final e in _weights.entries) e.key: e.value.values.fold(0.0, (a, b) => a + b)};
+  PositionWeights(this._weights)
+      : _totals = {for (final e in _weights.entries) e.key: e.value.values.fold(0.0, (a, b) => a + b)};
 
   factory PositionWeights.fromJson(Map<String, dynamic> json) => PositionWeights({
         for (final entry in json.entries)
@@ -29,6 +30,8 @@ class PositionWeights {
     final value = raw(player, position);
     return player.positions.contains(position) ? value : value * unfamiliarPenalty;
   }
+
+  Set<String> keysFor(Position position) => _weights[position]!.keys.toSet();
 
   double best(Player player) => player.positions.map((p) => raw(player, p)).reduce((a, b) => a > b ? a : b);
 }

@@ -139,7 +139,13 @@ void main() {
     final away = picker.pickBest(world.squad(world.clubsOf('tr1').last.id));
     var shootouts = 0;
     for (var i = 0; i < 60; i++) {
-      final request = MatchRequest(homeClubId: 'h', awayClubId: 'a', homeLineup: home, awayLineup: away, knockout: const KnockoutContext(), neutralVenue: true);
+      final request = MatchRequest(
+          homeClubId: 'h',
+          awayClubId: 'a',
+          homeLineup: home,
+          awayLineup: away,
+          knockout: const KnockoutContext(),
+          neutralVenue: true);
       for (final r in [quickMatch(request, world.weights, Random(i)), fullMatch(request, world.weights, Random(i))]) {
         if (r.homeGoals == r.awayGoals) {
           expect(r.extraTime, isTrue);
@@ -166,14 +172,18 @@ void main() {
         holders: holders,
       );
       final all = [
-        for (final c in CompetitionType.values) ...[...season.qualification.direct[c]!, ...season.qualification.qualifying[c]!]
+        for (final c in CompetitionType.values) ...[
+          ...season.qualification.direct[c]!,
+          ...season.qualification.qualifying[c]!
+        ]
       ];
       expect(all.toSet(), hasLength(all.length));
       for (final holder in holders.entries) {
         expect(season.qualification.allClubs, contains(holder.value));
       }
       if (holders[CompetitionType.championsLeague] != null) {
-        expect(season.qualification.direct[CompetitionType.championsLeague], contains(holders[CompetitionType.championsLeague]));
+        expect(season.qualification.direct[CompetitionType.championsLeague],
+            contains(holders[CompetitionType.championsLeague]));
       }
       season.playToEnd();
       for (final competition in season.competitions.values) {
