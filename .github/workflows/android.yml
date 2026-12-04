@@ -5,6 +5,9 @@ on:
     branches: [ccr-a17d4cee-74jcst, main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,3 +32,12 @@ jobs:
         with:
           name: ffm27-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - run: cp build/app/outputs/flutter-apk/app-release.apk ffm27-${{ github.run_number }}.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: FFM27 build ${{ github.run_number }}
+          body: Otomatik derleme (${{ github.sha }}). Telefona ffm27-${{ github.run_number }}.apk dosyasını indirip kur.
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: ffm27-${{ github.run_number }}.apk
