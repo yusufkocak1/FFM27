@@ -135,6 +135,7 @@ class _PlayerSheetState extends State<_PlayerSheet> {
             ),
           ],
         ),
+        if (own) ...[const SizedBox(height: 14), _ConditionBar(condition: player.condition)],
         const SizedBox(height: 16),
         if (own) ..._ownActions(context, career, listedPrice) else ..._buyActions(context, career),
         AnimatedSize(
@@ -537,6 +538,37 @@ class _ResponseCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ConditionBar extends StatelessWidget {
+  const _ConditionBar({required this.condition});
+
+  final double condition;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = condition >= 90 ? 'Dinç' : (condition >= 75 ? 'İyi' : (condition >= 60 ? 'Yorgun' : 'Çok yorgun'));
+    return Row(
+      children: [
+        Text('Kondisyon', style: theme.textTheme.labelLarge),
+        const SizedBox(width: 12),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: (condition / 100).clamp(0.0, 1.0),
+              minHeight: 10,
+              color: conditionColor(condition),
+              backgroundColor: theme.dividerColor,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text('%${condition.round()} · $label', style: theme.textTheme.labelLarge),
+      ],
     );
   }
 }

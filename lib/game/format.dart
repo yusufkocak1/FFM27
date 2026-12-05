@@ -1,6 +1,9 @@
 import 'dart:math';
 
 import 'package:ffm_core/ffm_core.dart';
+import 'package:material_ui/material_ui.dart' show Color;
+
+import '../theme/app_theme.dart';
 
 const positionLabels = {
   Position.gk: 'KL',
@@ -37,6 +40,11 @@ String playerLabel(Player player, [Position? position]) =>
 
 double bestRating(World world, Player player) =>
     Position.values.map((p) => world.weights.rating(player, p)).reduce(max);
+
+Color conditionColor(double condition) {
+  final value = condition.round();
+  return value >= 85 ? AppColors.win : (value >= 65 ? AppColors.orange : AppColors.loss);
+}
 
 int ageOf(World world, Player player) => player.ageOn(world.seasonStart);
 

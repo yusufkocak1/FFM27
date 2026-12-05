@@ -8,7 +8,7 @@ class TeamStrength {
   factory TeamStrength.of(Iterable<LineupSlot> slots, PositionWeights weights) {
     var defence = 0.0, midfield = 0.0, attack = 0.0, goalkeeping = 1.0;
     for (final slot in slots) {
-      final rating = weights.rating(slot.player, slot.position, slot.flank);
+      final rating = weights.matchRating(slot.player, slot.position, slot.flank);
       if (slot.position == Position.gk) {
         goalkeeping = rating;
         continue;

@@ -1,3 +1,4 @@
+export 'src/competition/fitness.dart';
 export 'src/competition/availability.dart';
 export 'src/competition/fixtures.dart';
 export 'src/competition/league_season.dart';

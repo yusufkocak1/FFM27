@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../competition/fitness.dart';
 import '../competition/availability.dart';
 import '../competition/league_season.dart';
 import '../europe/coefficients.dart';
@@ -194,6 +195,7 @@ class Career {
     leagues.clear();
     leagueWeeks.clear();
     injuries.clear();
+    Fitness.reset(world.players.values);
     for (final league in world.leagues.values.where((l) => !l.pool)) {
       leagues[league.id] =
           LeagueSeason(world: world, league: league, availability: Availability(injuries: injuries), random: random);
@@ -263,6 +265,7 @@ class Career {
   void _addNews(String text) => news.add(NewsItem(week, text));
 
   void _endOfWeek() {
+    _recoverCondition();
     final league = world.leagues[club.leagueId]!;
     finances
       ..record(week, LedgerKind.playerWages, FinanceRules.weeklyPlayerWages(world.squad(userClubId)))
@@ -507,9 +510,27 @@ class Career {
   MatchResult _play(MatchRequest request) {
     final result = _userResult;
     if (result != null && result.homeClubId == request.homeClubId && result.awayClubId == request.awayClubId) {
+      Fitness.applyMatch(request, result, date);
       return result;
     }
-    return quickMatch(request, world.weights, random);
+    final played = quickMatch(request, world.weights, random);
+    Fitness.applyMatch(request, played, date);
+    return played;
+  }
+
+  void _recoverCondition() {
+    final rates = <String, double>{};
+    for (final player in world.players.values) {
+      final rate = rates.putIfAbsent(player.clubId, () {
+        final club = world.clubs[player.clubId];
+        if (club == null) return Fitness.baseRecovery;
+        return (Fitness.baseRecovery +
+                0.03 * (DevelopmentRules.staff(club, StaffRole.fitnessCoaches) - 2) +
+                0.02 * (DevelopmentRules.level(club, Facility.training) - 3))
+            .clamp(0.4, 0.8);
+      });
+      Fitness.recover([player], rate);
+    }
   }
 
   Lineup? _lineupFor(Club club) {

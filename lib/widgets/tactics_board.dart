@@ -193,6 +193,7 @@ class TacticsBoard extends StatelessWidget {
         position: slotLabel(slot.position, slot.flank),
         name: _lastName(player),
         rating: value,
+        condition: player.condition,
         warning: note != null,
         hot: hot,
       ),
@@ -239,6 +240,11 @@ class TacticsBoard extends StatelessWidget {
             rating(player, player.primaryPosition, null).toStringAsFixed(1),
             style: TextStyle(fontWeight: FontWeight.w800, color: blocked ? AppColors.loss : AppColors.green),
           ),
+          const SizedBox(width: 6),
+          Text(
+            '%${player.condition.round()}',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: conditionColor(player.condition)),
+          ),
           if (blocked)
             const Padding(
               padding: EdgeInsets.only(left: 4),
@@ -279,6 +285,7 @@ class _NodeFace extends StatelessWidget {
     required this.position,
     required this.name,
     required this.rating,
+    required this.condition,
     required this.warning,
     required this.hot,
   });
@@ -286,6 +293,7 @@ class _NodeFace extends StatelessWidget {
   final String position;
   final String name;
   final double rating;
+  final double condition;
   final bool warning;
   final bool hot;
 
@@ -330,6 +338,23 @@ class _NodeFace extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 3),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: SizedBox(
+            width: 38,
+            height: 6,
+            child: Stack(
+              children: [
+                const Positioned.fill(child: ColoredBox(color: Color(0xCCFFFFFF))),
+                FractionallySizedBox(
+                  widthFactor: (condition / 100).clamp(0.05, 1.0),
+                  child: ColoredBox(color: conditionColor(condition)),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
           decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(8)),

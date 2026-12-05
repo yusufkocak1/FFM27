@@ -35,7 +35,8 @@ void main() {
     if (europeanClub != null) {
       final european = career.userMatches.where((m) => m.match.stage != null).toList();
       expect(european, isNotEmpty);
-      expect(europeanClub.matches.map((m) => m.result), containsAll(european.map((m) => m.result)));
+      expect(career.europe.competitions.values.expand((c) => c.matches).map((m) => m.result),
+          containsAll(european.map((m) => m.result)));
     }
   });
 

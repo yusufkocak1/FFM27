@@ -51,7 +51,7 @@ class LineupPicker {
     final candidates = <(int, Player, double)>[];
     for (var slot = 0; slot < formation.slots.length; slot++) {
       for (final player in pool) {
-        candidates.add((slot, player, weights.rating(player, formation.slots[slot], formation.flanks[slot])));
+        candidates.add((slot, player, weights.matchRating(player, formation.slots[slot], formation.flanks[slot])));
       }
     }
     candidates.sort((a, b) => b.$3.compareTo(a.$3));
@@ -86,7 +86,7 @@ class LineupPicker {
     var bestScore = double.negativeInfinity;
     for (final formation in Formation.all) {
       final lineup = pick(squad, formation, available: available, tactic: tactic);
-      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.rating(s.player, s.position, s.flank));
+      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.matchRating(s.player, s.position, s.flank));
       if (score > bestScore) {
         best = lineup;
         bestScore = score;
@@ -108,7 +108,7 @@ class LineupCache {
   Lineup lineupFor(String clubId, List<Player> squad, bool Function(Player) available) {
     final entry = _entries[clubId];
     bool usable(Player p) => p.clubId == clubId && available(p);
-    if (entry != null && entry.$2 < reuse && entry.$1.players.every(usable) && entry.$1.bench.every(usable)) {
+    if (entry != null && entry.$2 < reuse && entry.$1.players.every((p) => usable(p) && p.condition >= 70) && entry.$1.bench.every(usable)) {
       _entries[clubId] = (entry.$1, entry.$2 + 1);
       return entry.$1;
     }

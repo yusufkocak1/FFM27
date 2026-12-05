@@ -48,6 +48,7 @@ class Player {
   final Map<String, int> attributes;
   final bool youth;
   final Set<Flank> flanks;
+  double condition = 100;
 
   Map<String, dynamic> toJson() => {
         'id': id,

@@ -82,7 +82,7 @@ class MatchSideState {
     Player? best;
     var bestRating = double.negativeInfinity;
     for (final candidate in availableBench) {
-      final rating = weights.rating(candidate, position, flank);
+      final rating = weights.matchRating(candidate, position, flank);
       if (rating > bestRating) {
         best = candidate;
         bestRating = rating;
@@ -405,7 +405,7 @@ class MatchSimulation {
     var weakestRating = double.infinity;
     for (final slot in own.slots) {
       if (slot.position == Position.gk) continue;
-      final rating = own.weights.rating(slot.player, slot.position, slot.flank) + _random.nextDouble() * 1.5;
+      final rating = own.weights.matchRating(slot.player, slot.position, slot.flank) + _random.nextDouble() * 1.5;
       if (rating < weakestRating) {
         weakest = slot;
         weakestRating = rating;

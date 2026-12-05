@@ -122,10 +122,11 @@ Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk ya
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak
 
 ## Yapılacaklar
+- (Yapıldı) Kondisyon: maç dakikasına/yaşa/fiziksele göre yorulma, haftalık toparlanma (kondisyon antrenörü ve antrenman tesisi etkiler), maç gücüne etkisi, AI rotasyonu. Gelecek: maç içi yorulma, yorgunlukta sakatlık riski, antrenman yükü.
+- (Yapıldı) İstatistik ekranları: oyuncu sıralamaları (gol, asist, kart, maç), takım sıralamaları ve lig özeti, kendi takımım.
 - **Kadro kuralları**: lig bazında yabancı oyuncu sınırı (kadroda ve sahada), yaş kuralları (ör. kadroda yerli genç / U21 zorunluluğu), kural ihlalinde kadro/maç uyarısı ve AI kulüplerin de kurala uyması.
 - **Kural lobiciliği**: menajer federasyona kural değişikliği önerisi sunabilir (ör. yabancı sınırını artır/azalt); itibar, başarı ve diğer kulüplerin desteğine göre sezon sonunda oylanır, kabul edilirse sonraki sezondan geçerli olur.
 - Türkiye Kupası.
 - Sezon başında ilk haftaların tek tuşla geçmesi yerine "haftayı ilerlet" düğmesi.
 - APK sabit anahtar imzası: kod hazır, GitHub'a `KEYSTORE_B64` ve `KEYSTORE_PASSWORD` secret'ları eklenince devreye girer.
 - Büyük kulüplerin aşırı zenginleşmesini dengeleme.
-- İstatistik ekranlarının genişletilmesi.

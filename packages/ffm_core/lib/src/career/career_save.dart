@@ -74,6 +74,10 @@ Map<String, dynamic> _careerToJson(Career c) {
     },
     'coefficients': c.coefficients.toJson(),
     'injuries': c.injuries.toJson(),
+    'condition': {
+      for (final p in c.world.players.values)
+        if (p.condition < 99.5) p.id: p.condition.round(),
+    },
     'leagueWeeks': c.leagueWeeks,
     'leagues': {
       for (final e in c.leagues.entries)
@@ -268,6 +272,10 @@ Career _restoreCareer(Map<String, dynamic> json, Random random) {
     c.coefficients = Coefficients.fromJson(json['coefficients'] as Map<String, dynamic>);
   }
   c.injuries.load(json['injuries'] as Map<String, dynamic>, refs.find);
+  for (final e in (json['condition'] as Map<String, dynamic>? ?? const {}).entries) {
+    final player = world.players[e.key];
+    if (player != null) player.condition = (e.value as num).toDouble();
+  }
 
   final selectionJson = json['selection'] as Map<String, dynamic>;
   c.selection = TeamSelection(
