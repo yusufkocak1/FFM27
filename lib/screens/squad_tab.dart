@@ -48,7 +48,8 @@ class SquadTab extends StatelessWidget {
                     selection
                       ..automatic = value
                       ..formation = lineup.formation
-                      ..starters = [for (final s in lineup.starters) s.player];
+                      ..starters = [for (final s in lineup.starters) s.player]
+                      ..bench = List.of(lineup.bench);
                   }),
                 ),
                 Row(
@@ -64,7 +65,8 @@ class SquadTab extends StatelessWidget {
                         selection
                           ..automatic = false
                           ..formation = f
-                          ..starters = [for (final s in picked.starters) s.player];
+                          ..starters = [for (final s in picked.starters) s.player]
+                          ..bench = List.of(picked.bench);
                       }),
                     ),
                     const Spacer(),
@@ -108,21 +110,23 @@ class SquadTab extends StatelessWidget {
           canAccept: (dragged, slot, target) => available(dragged) && (target == null || available(target)),
           onTap: (player) => showPlayerSheet(context, controller, player),
           onMove: (dragged, {slot, target}) {
+            final other = slot != null ? lineup.starters[slot].player : target;
+            if (other == null || identical(other, dragged)) return;
             final order = [for (final s in lineup.starters) s.player];
-            final from = order.indexOf(dragged);
-            if (slot != null) {
-              if (from >= 0) order[from] = order[slot];
-              order[slot] = dragged;
-            } else if (target != null && from >= 0) {
-              order[from] = target;
-            } else {
-              return;
-            }
+            final bench = List.of(lineup.bench);
+            final draggedStart = order.indexOf(dragged), draggedBench = bench.indexOf(dragged);
+            final otherStart = order.indexOf(other), otherBench = bench.indexOf(other);
+            if (draggedStart < 0 && draggedBench < 0 && otherStart < 0 && otherBench < 0) return;
+            if (draggedStart >= 0) order[draggedStart] = other;
+            if (draggedBench >= 0) bench[draggedBench] = other;
+            if (otherStart >= 0) order[otherStart] = dragged;
+            if (otherBench >= 0) bench[otherBench] = dragged;
             update(() {
               selection
                 ..automatic = false
                 ..formation = lineup.formation
-                ..starters = order;
+                ..starters = order
+                ..bench = bench;
             });
           },
         ),

@@ -25,11 +25,17 @@ part 'career_save.dart';
 
 class TeamSelection {
   TeamSelection(
-      {required this.formation, required this.starters, this.tactic = Tactic.balanced, this.automatic = true});
+      {required this.formation,
+      required this.starters,
+      this.tactic = Tactic.balanced,
+      this.automatic = true,
+      List<Player>? bench})
+      : bench = bench ?? [];
 
   Formation formation;
   Tactic tactic;
   List<Player> starters;
+  List<Player> bench;
   bool automatic;
 }
 
@@ -567,7 +573,8 @@ class Career {
       final best = picker.pickBest(squad, available: available, tactic: selection.tactic);
       selection
         ..formation = best.formation
-        ..starters = [for (final s in best.starters) s.player];
+        ..starters = [for (final s in best.starters) s.player]
+        ..bench = List.of(best.bench);
       return best;
     }
     final positions = selection.formation.slots;
@@ -587,9 +594,15 @@ class Career {
     }
     final rest = squad.where((p) => available(p) && !used.contains(p)).toList()
       ..sort((a, b) => _bestRating(b).compareTo(_bestRating(a)));
+    final chosenBench = <Player>[
+      for (final p in selection.bench)
+        if (p.clubId == userClubId && available(p) && !used.contains(p)) p,
+    ].toSet().take(picker.benchSize).toList();
     final bench = <Player>[
-      ...rest.where((p) => p.isGoalkeeper).take(1),
-      ...rest.where((p) => !p.isGoalkeeper).take(picker.benchSize - 1),
+      ...chosenBench,
+      if (chosenBench.isEmpty) ...rest.where((p) => p.isGoalkeeper).take(1),
+      ...rest.where((p) => !chosenBench.contains(p) && (chosenBench.isEmpty ? !p.isGoalkeeper : true)).take(
+          picker.benchSize - (chosenBench.isEmpty ? 1 : chosenBench.length)),
     ];
     return Lineup(formation: selection.formation, starters: starters, bench: bench, tactic: selection.tactic);
   }
@@ -598,7 +611,7 @@ class Career {
     Player? best;
     var bestRating = double.negativeInfinity;
     for (final player in candidates) {
-      final rating = world.weights.rating(player, position, flank);
+      final rating = world.weights.pickRating(player, position, flank);
       if (rating > bestRating) {
         best = player;
         bestRating = rating;

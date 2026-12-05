@@ -95,6 +95,7 @@ Map<String, dynamic> _careerToJson(Career c) {
       'tactic': c.selection.tactic.name,
       'starters': [for (final p in c.selection.starters) refs.encode(p)],
       'automatic': c.selection.automatic,
+      'bench': [for (final p in c.selection.bench) refs.encode(p)],
     },
     'finances': {
       'balance': c.finances.balance,
@@ -293,6 +294,10 @@ Career _restoreCareer(Map<String, dynamic> json, Random random) {
         if (refs.find(id as String) case final player?) player,
     ],
     automatic: selectionJson['automatic'] as bool,
+    bench: [
+      for (final id in selectionJson['bench'] as List? ?? const [])
+        if (refs.find(id as String) case final player?) player,
+    ],
   );
 
   for (final m in json['userMatches'] as List) {

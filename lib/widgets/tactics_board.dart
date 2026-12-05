@@ -1,8 +1,44 @@
+import 'dart:async';
+
 import 'package:ffm_core/ffm_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../theme/app_theme.dart';
+
+class _DragAutoScroller {
+  static Timer? _timer;
+  static Offset _pointer = Offset.zero;
+
+  static void start(BuildContext context) {
+    stop();
+    _timer = Timer.periodic(const Duration(milliseconds: 16), (_) {
+      if (!context.mounted) return stop();
+      final scrollable = Scrollable.maybeOf(context);
+      final box = scrollable?.context.findRenderObject() as RenderBox?;
+      if (scrollable == null || box == null || !box.attached) return;
+      final top = box.localToGlobal(Offset.zero).dy;
+      final bottom = top + box.size.height;
+      const zone = 110.0;
+      var delta = 0.0;
+      if (_pointer.dy < top + zone) {
+        delta = -14 * ((top + zone - _pointer.dy) / zone).clamp(0.0, 1.5);
+      } else if (_pointer.dy > bottom - zone) {
+        delta = 14 * ((_pointer.dy - (bottom - zone)) / zone).clamp(0.0, 1.5);
+      }
+      if (delta == 0) return;
+      final position = scrollable.position;
+      position.jumpTo((position.pixels + delta).clamp(position.minScrollExtent, position.maxScrollExtent));
+    });
+  }
+
+  static void update(Offset pointer) => _pointer = pointer;
+
+  static void stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+}
 
 typedef BoardMove = void Function(Player dragged, {int? slot, Player? target});
 
@@ -204,6 +240,9 @@ class TacticsBoard extends StatelessWidget {
       builder: (context, candidates, _) => LongPressDraggable<Player>(
         data: player,
         delay: const Duration(milliseconds: 120),
+        onDragStarted: () => _DragAutoScroller.start(context),
+        onDragUpdate: (d) => _DragAutoScroller.update(d.globalPosition),
+        onDragEnd: (_) => _DragAutoScroller.stop(),
         feedback: Material(
           color: Colors.transparent,
           child: SizedBox(width: 72, child: face(scale: 1.15)),
@@ -260,6 +299,9 @@ class TacticsBoard extends StatelessWidget {
         data: player,
         maxSimultaneousDrags: blocked ? 0 : 1,
         delay: const Duration(milliseconds: 120),
+        onDragStarted: () => _DragAutoScroller.start(context),
+        onDragUpdate: (d) => _DragAutoScroller.update(d.globalPosition),
+        onDragEnd: (_) => _DragAutoScroller.stop(),
         feedback: Material(color: Colors.transparent, child: chip),
         childWhenDragging: Opacity(opacity: 0.3, child: chip),
         child: GestureDetector(

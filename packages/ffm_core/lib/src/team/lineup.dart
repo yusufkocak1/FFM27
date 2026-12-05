@@ -51,7 +51,7 @@ class LineupPicker {
     final candidates = <(int, Player, double)>[];
     for (var slot = 0; slot < formation.slots.length; slot++) {
       for (final player in pool) {
-        candidates.add((slot, player, weights.matchRating(player, formation.slots[slot], formation.flanks[slot])));
+        candidates.add((slot, player, weights.pickRating(player, formation.slots[slot], formation.flanks[slot])));
       }
     }
     candidates.sort((a, b) => b.$3.compareTo(a.$3));
@@ -86,7 +86,7 @@ class LineupPicker {
     var bestScore = double.negativeInfinity;
     for (final formation in Formation.all) {
       final lineup = pick(squad, formation, available: available, tactic: tactic);
-      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.matchRating(s.player, s.position, s.flank));
+      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.pickRating(s.player, s.position, s.flank));
       if (score > bestScore) {
         best = lineup;
         bestScore = score;

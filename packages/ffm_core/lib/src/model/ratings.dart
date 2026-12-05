@@ -41,6 +41,9 @@ class PositionWeights {
   double matchRating(Player player, Position position, [Flank? flank]) =>
       rating(player, position, flank) * conditionFactor(player);
 
+  double pickRating(Player player, Position position, [Flank? flank]) =>
+      rating(player, position, flank) * (0.6 + 0.4 * (player.condition / 100).clamp(0.0, 1.0));
+
   Set<String> keysFor(Position position) => _weights[position]!.keys.toSet();
 
   double best(Player player) => player.positions.map((p) => raw(player, p)).reduce((a, b) => a > b ? a : b);
