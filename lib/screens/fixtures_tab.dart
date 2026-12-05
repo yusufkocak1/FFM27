@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_scope.dart';
+import 'club_screen.dart';
 import 'overview_tab.dart';
 
 class FixturesTab extends StatelessWidget {
@@ -32,6 +33,10 @@ class FixturesTab extends StatelessWidget {
             title: Text('${clubName(world, fixture.homeClubId)} - ${clubName(world, fixture.awayClubId)}'),
             subtitle: Text('Hafta ${career.leagueWeeks[season.league.id]![fixture.round - 1]}'),
             trailing: Icon(fixture.homeClubId == career.userClubId ? Icons.home : Icons.directions_bus, size: 18),
+            onTap: () => ClubScreen.open(
+              context,
+              fixture.homeClubId == career.userClubId ? fixture.awayClubId : fixture.homeClubId,
+            ),
           ),
       ],
     );

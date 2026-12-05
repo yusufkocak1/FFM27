@@ -7,6 +7,7 @@ import '../game/format.dart';
 import '../game/game_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/stars.dart';
+import 'club_screen.dart';
 
 Future<void> showPlayerSheet(BuildContext context, GameController controller, Player player) =>
     showModalBottomSheet<void>(
@@ -91,10 +92,26 @@ class _PlayerSheetState extends State<_PlayerSheet> {
                     '${player.nationality != null ? ' · ${player.nationality}' : ''}',
                     style: theme.textTheme.bodyMedium,
                   ),
-                  Text(
-                    clubName(world, player.clubId),
-                    style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.green),
-                  ),
+                  if (world.clubs.containsKey(player.clubId))
+                    InkWell(
+                      onTap: () {
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        ClubScreen.open(navigator.context, player.clubId, controller: controller);
+                      },
+                      child: Text(
+                        '${clubName(world, player.clubId)} ›',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.green,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    )
+                  else
+                    Text(
+                      clubName(world, player.clubId),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.green),
+                    ),
                 ],
               ),
             ),

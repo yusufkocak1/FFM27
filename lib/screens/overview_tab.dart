@@ -6,6 +6,7 @@ import '../game/game_controller.dart';
 import '../game/game_scope.dart';
 import '../theme/app_theme.dart';
 import '../widgets/club_badge.dart';
+import 'club_screen.dart';
 import 'contracts_screen.dart';
 import 'match_screen.dart';
 import 'season_review.dart';
@@ -87,6 +88,7 @@ class _NextMatchCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _TeamLabel(
+                    id: home.id,
                     name: home.name,
                     detail: position(home.id),
                     highlight: home.id == career.userClubId,
@@ -98,6 +100,7 @@ class _NextMatchCard extends StatelessWidget {
                 ),
                 Expanded(
                   child: _TeamLabel(
+                    id: away.id,
                     name: away.name,
                     detail: position(away.id),
                     highlight: away.id == career.userClubId,
@@ -147,8 +150,9 @@ class _NextMatchCard extends StatelessWidget {
 }
 
 class _TeamLabel extends StatelessWidget {
-  const _TeamLabel({required this.name, required this.detail, required this.highlight});
+  const _TeamLabel({required this.id, required this.name, required this.detail, required this.highlight});
 
+  final String id;
   final String name;
   final String detail;
   final bool highlight;
@@ -156,18 +160,22 @@ class _TeamLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      children: [
-        ClubBadge(name: name, highlight: highlight),
-        const SizedBox(height: 8),
-        Text(
-          name,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          style: theme.textTheme.titleMedium?.copyWith(fontWeight: highlight ? FontWeight.w900 : FontWeight.w600),
-        ),
-        if (detail.isNotEmpty) Text('Ligde $detail', style: theme.textTheme.bodySmall),
-      ],
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => ClubScreen.open(context, id),
+      child: Column(
+        children: [
+          ClubBadge(name: name, highlight: highlight),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            style: theme.textTheme.titleMedium?.copyWith(fontWeight: highlight ? FontWeight.w900 : FontWeight.w600),
+          ),
+          if (detail.isNotEmpty) Text('Ligde $detail', style: theme.textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }
@@ -280,36 +288,39 @@ class _LeagueSnippet extends StatelessWidget {
             Text(career.league.league.name, style: theme.textTheme.titleMedium),
             const SizedBox(height: 4),
             for (final (i, row) in rows.indexed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    SizedBox(width: 28, child: Text('${start + i + 1}.')),
-                    Expanded(
-                      child: Text(
-                        clubName(career.world, row.clubId),
-                        style: TextStyle(
-                          fontWeight: row.clubId == career.userClubId ? FontWeight.bold : FontWeight.normal,
+              InkWell(
+                onTap: () => ClubScreen.open(context, row.clubId),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Row(
+                    children: [
+                      SizedBox(width: 28, child: Text('${start + i + 1}.')),
+                      Expanded(
+                        child: Text(
+                          clubName(career.world, row.clubId),
+                          style: TextStyle(
+                            fontWeight: row.clubId == career.userClubId ? FontWeight.bold : FontWeight.normal,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(width: 36, child: Text('${row.played}', textAlign: TextAlign.right)),
-                    SizedBox(
-                      width: 44,
-                      child: Text(
-                        '${row.goalDifference > 0 ? '+' : ''}${row.goalDifference}',
-                        textAlign: TextAlign.right,
+                      SizedBox(width: 36, child: Text('${row.played}', textAlign: TextAlign.right)),
+                      SizedBox(
+                        width: 44,
+                        child: Text(
+                          '${row.goalDifference > 0 ? '+' : ''}${row.goalDifference}',
+                          textAlign: TextAlign.right,
+                        ),
                       ),
-                    ),
-                    SizedBox(
-                      width: 40,
-                      child: Text(
-                        '${row.points}',
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      SizedBox(
+                        width: 40,
+                        child: Text(
+                          '${row.points}',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],

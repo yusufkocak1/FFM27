@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_scope.dart';
+import 'club_screen.dart';
 
 class TablesTab extends StatefulWidget {
   const TablesTab({super.key});
@@ -85,6 +86,7 @@ class _TableLine extends StatelessWidget {
     required this.name,
     required this.values,
     required this.highlight,
+    required this.clubId,
     this.zone,
   });
 
@@ -92,36 +94,40 @@ class _TableLine extends StatelessWidget {
   final String name;
   final List<int> values;
   final bool highlight;
+  final String clubId;
   final Color? zone;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final weight = highlight ? FontWeight.bold : FontWeight.normal;
-    return Container(
-      color: highlight ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5) : null,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      child: Row(
-        children: [
-          Container(width: 3, height: 18, color: zone ?? const Color(0x00000000)),
-          SizedBox(width: 25, child: Text('$position', textAlign: TextAlign.center)),
-          Expanded(
-            child: Text(
-              name,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontWeight: weight),
-            ),
-          ),
-          for (final (i, v) in values.indexed)
-            SizedBox(
-              width: 32,
+    return InkWell(
+      onTap: () => ClubScreen.open(context, clubId),
+      child: Container(
+        color: highlight ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: Row(
+          children: [
+            Container(width: 3, height: 18, color: zone ?? const Color(0x00000000)),
+            SizedBox(width: 25, child: Text('$position', textAlign: TextAlign.center)),
+            Expanded(
               child: Text(
-                i == 4 && v > 0 ? '+$v' : '$v',
-                textAlign: TextAlign.right,
-                style: TextStyle(fontWeight: i == values.length - 1 ? FontWeight.bold : weight),
+                name,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: weight),
               ),
             ),
-        ],
+            for (final (i, v) in values.indexed)
+              SizedBox(
+                width: 32,
+                child: Text(
+                  i == 4 && v > 0 ? '+$v' : '$v',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontWeight: i == values.length - 1 ? FontWeight.bold : weight),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -152,6 +158,7 @@ class _LeagueTableView extends StatelessWidget {
             name: clubName(career.world, row.clubId),
             values: [row.played, row.won, row.drawn, row.lost, row.goalDifference, row.points],
             highlight: row.clubId == career.userClubId,
+            clubId: row.clubId,
           ),
       ],
     );
@@ -192,6 +199,7 @@ class _EuropeView extends StatelessWidget {
             name: clubName(world, row.clubId),
             values: [row.played, row.won, row.drawn, row.lost, row.goalDifference, row.points],
             highlight: row.clubId == career.userClubId,
+            clubId: row.clubId,
             zone: i < 8 ? const Color(0xFF2E7D32) : (i < 24 ? const Color(0xFFF9A825) : null),
           ),
         );
@@ -252,19 +260,31 @@ class _TieLine extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              clubName(world, tie.firstLegHome),
-              textAlign: TextAlign.right,
-              style: style(tie.firstLegHome),
-              overflow: TextOverflow.ellipsis,
+            child: InkWell(
+              onTap: () => ClubScreen.open(context, tie.firstLegHome),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  clubName(world, tie.firstLegHome),
+                  textAlign: TextAlign.right,
+                  style: style(tie.firstLegHome),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
           ),
           SizedBox(width: 120, child: Text(detail, textAlign: TextAlign.center)),
           Expanded(
-            child: Text(
-              clubName(world, tie.firstLegAway),
-              style: style(tie.firstLegAway),
-              overflow: TextOverflow.ellipsis,
+            child: InkWell(
+              onTap: () => ClubScreen.open(context, tie.firstLegAway),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  clubName(world, tie.firstLegAway),
+                  style: style(tie.firstLegAway),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
           ),
         ],
