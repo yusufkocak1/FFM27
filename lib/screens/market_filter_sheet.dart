@@ -43,8 +43,6 @@ class _FilterSheet extends StatefulWidget {
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
-  static const priceLimits = [0, 1000000, 5000000, 10000000, 25000000, 50000000, 100000000];
-
   MarketFilter get filter => widget.filter;
 
   void _change(VoidCallback update) {
@@ -135,27 +133,27 @@ class _FilterSheetState extends State<_FilterSheet> {
                   filter.maxAge = v.end.round();
                 }),
               ),
-              _section(filter.minRating == 0 ? 'Asgari güç: farketmez' : 'Asgari güç: ${filter.minRating}'),
-              Slider(
-                value: filter.minRating.toDouble(),
-                max: 19,
-                divisions: 19,
-                label: '${filter.minRating}',
-                onChanged: (v) => _change(() => filter.minRating = v.round()),
+              _section('Güç: ${filter.minRating} – ${filter.maxRating}'),
+              RangeSlider(
+                values: RangeValues(filter.minRating.toDouble(), filter.maxRating.toDouble()),
+                max: MarketFilter.ratingLimit.toDouble(),
+                divisions: MarketFilter.ratingLimit,
+                labels: RangeLabels('${filter.minRating}', '${filter.maxRating}'),
+                onChanged: (v) => _change(() {
+                  filter.minRating = v.start.round();
+                  filter.maxRating = v.end.round();
+                }),
               ),
-              _section('Piyasa değeri'),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final limit in priceLimits)
-                    ChoiceChip(
-                      label: Text(limit == 0 ? 'Sınırsız' : 'En çok ${money(limit)}'),
-                      selected: filter.maxPrice == limit,
-                      showCheckmark: false,
-                      onSelected: (_) => _change(() => filter.maxPrice = limit),
-                    ),
-                ],
+              _section('Piyasa değeri: ${_price(filter.minPriceStep, minimum: true)} – ${_price(filter.maxPriceStep)}'),
+              RangeSlider(
+                values: RangeValues(filter.minPriceStep.toDouble(), filter.maxPriceStep.toDouble()),
+                max: MarketFilter.priceSteps.length.toDouble(),
+                divisions: MarketFilter.priceSteps.length,
+                labels: RangeLabels(_price(filter.minPriceStep, minimum: true), _price(filter.maxPriceStep)),
+                onChanged: (v) => _change(() {
+                  filter.minPriceStep = v.start.round();
+                  filter.maxPriceStep = v.end.round();
+                }),
               ),
               _section('Diğer'),
               Wrap(
@@ -277,6 +275,11 @@ class _FilterSheetState extends State<_FilterSheet> {
         ),
       ],
     );
+  }
+
+  String _price(int step, {bool minimum = false}) {
+    if (step >= MarketFilter.priceSteps.length) return 'Sınırsız';
+    return step == 0 && minimum ? 'Ücretsiz' : money(MarketFilter.priceSteps[step]);
   }
 
   String _range(({int low, int high}) r) => r.low == r.high ? '${r.low}' : '${r.low} – ${r.high}';

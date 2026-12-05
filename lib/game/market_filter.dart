@@ -21,8 +21,31 @@ class MarketFilter {
   Position? position;
   int minAge = minAgeLimit;
   int maxAge = maxAgeLimit;
+  static const ratingLimit = 20;
+
   int minRating = 0;
-  int maxPrice = 0;
+  int maxRating = ratingLimit;
+  static const priceSteps = [
+    0,
+    100000,
+    250000,
+    500000,
+    1000000,
+    2000000,
+    5000000,
+    10000000,
+    20000000,
+    35000000,
+    50000000,
+    75000000,
+    100000000,
+    150000000,
+  ];
+
+  int minPriceStep = 0;
+  int maxPriceStep = priceSteps.length;
+
+  bool get priceActive => minPriceStep > 0 || maxPriceStep < priceSteps.length;
   bool freeOnly = false;
   bool endingContract = false;
   Foot? foot;
@@ -34,8 +57,8 @@ class MarketFilter {
   int get activeCount =>
       (position != null ? 1 : 0) +
       (minAge != minAgeLimit || maxAge != maxAgeLimit ? 1 : 0) +
-      (minRating > 0 ? 1 : 0) +
-      (maxPrice > 0 ? 1 : 0) +
+      (minRating > 0 || maxRating < ratingLimit ? 1 : 0) +
+      (priceActive ? 1 : 0) +
       (freeOnly ? 1 : 0) +
       (endingContract ? 1 : 0) +
       (foot != null ? 1 : 0) +
@@ -47,7 +70,9 @@ class MarketFilter {
     minAge = minAgeLimit;
     maxAge = maxAgeLimit;
     minRating = 0;
-    maxPrice = 0;
+    maxRating = ratingLimit;
+    minPriceStep = 0;
+    maxPriceStep = priceSteps.length;
     freeOnly = false;
     endingContract = false;
     foot = null;
@@ -75,7 +100,11 @@ class MarketSearch {
       if (player.clubId == career.userClubId) continue;
       if (filter.freeOnly && player.clubId != World.freeAgentsId) continue;
       if (filter.position != null && !player.positions.contains(filter.position)) continue;
-      if (filter.maxPrice > 0 && player.value > filter.maxPrice) continue;
+      if (filter.minPriceStep > 0 && player.value < MarketFilter.priceSteps[filter.minPriceStep]) continue;
+      if (filter.maxPriceStep < MarketFilter.priceSteps.length &&
+          player.value > MarketFilter.priceSteps[filter.maxPriceStep]) {
+        continue;
+      }
       if (needle.isNotEmpty && !player.name.toLowerCase().contains(needle)) continue;
       if (filter.foot != null && player.foot != filter.foot) continue;
       if (filter.endingContract && !contractEnding(career, player)) continue;
@@ -87,7 +116,7 @@ class MarketSearch {
         final (low, high) = scoutedRating(career, player);
         return (low + high) / 2;
       });
-      if (rating < filter.minRating) continue;
+      if (rating < filter.minRating || rating >= filter.maxRating + 1) continue;
       results.add((player, rating));
     }
     int compare((Player, double) a, (Player, double) b) => switch (filter.sort) {
