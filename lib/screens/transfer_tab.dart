@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/format.dart';
 import '../game/game_scope.dart';
+import '../game/market_filter.dart';
 import '../theme/app_theme.dart';
 import '../widgets/section_card.dart';
+import 'market_filter_sheet.dart';
 import 'player_sheet.dart';
 
 class TransferTab extends StatelessWidget {
@@ -96,43 +98,53 @@ class _MarketView extends StatefulWidget {
 }
 
 class _MarketViewState extends State<_MarketView> {
-  static const priceLimits = [0, 1000000, 5000000, 10000000, 25000000, 50000000];
+  static const shownLimit = 60;
 
-  Position? position;
-  int maxPrice = 0;
-  bool freeOnly = false;
-  String query = '';
+  final filter = MarketFilter();
+  final search = MarketSearch();
 
   @override
   Widget build(BuildContext context) {
     final controller = GameScope.of(context);
     final career = controller.career!;
     final world = career.world;
-    final needle = query.trim().toLowerCase();
-    final results = <(Player, double)>[];
-    for (final player in world.players.values) {
-      if (player.clubId == career.userClubId) continue;
-      if (freeOnly && player.clubId != World.freeAgentsId) continue;
-      if (position != null && !player.positions.contains(position)) continue;
-      if (maxPrice > 0 && player.value > maxPrice) continue;
-      if (needle.isNotEmpty && !player.name.toLowerCase().contains(needle)) continue;
-      final (low, high) = scoutedRating(career, player);
-      results.add((player, (low + high) / 2));
-    }
-    results.sort((a, b) => b.$2.compareTo(a.$2));
+    final results = search.run(career, filter);
     final theme = Theme.of(context);
+    final active = filter.activeCount;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
       children: [
-        TextField(
-          decoration: InputDecoration(
-            hintText: 'Oyuncu ara',
-            prefixIcon: const Icon(Icons.search),
-            filled: true,
-            fillColor: theme.cardTheme.color,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-          ),
-          onChanged: (v) => setState(() => query = v),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'Oyuncu ara',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: theme.cardTheme.color,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                ),
+                onChanged: (v) => setState(() => filter.query = v),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Badge(
+              isLabelVisible: active > 0,
+              label: Text('$active'),
+              child: IconButton.filledTonal(
+                tooltip: 'Detaylı arama',
+                icon: const Icon(Icons.tune),
+                onPressed: () => showMarketFilterSheet(
+                  context,
+                  career: career,
+                  filter: filter,
+                  count: () => search.run(career, filter).length,
+                  onChanged: () => setState(() {}),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         SingleChildScrollView(
@@ -144,38 +156,34 @@ class _MarketViewState extends State<_MarketView> {
                   padding: const EdgeInsets.only(right: 6),
                   child: ChoiceChip(
                     label: Text(p == null ? 'Tümü' : positionLabels[p]!),
-                    selected: position == p,
+                    selected: filter.position == p,
                     showCheckmark: false,
-                    onSelected: (_) => setState(() => position = p),
+                    onSelected: (_) => setState(() => filter.position = p),
                   ),
                 ),
             ],
           ),
         ),
-        Row(
-          children: [
-            const Text('En çok '),
-            DropdownButton<int>(
-              value: maxPrice,
-              underline: const SizedBox.shrink(),
-              items: [
-                for (final limit in priceLimits)
-                  DropdownMenuItem(value: limit, child: Text(limit == 0 ? 'sınırsız' : money(limit))),
-              ],
-              onChanged: (v) => setState(() => maxPrice = v ?? 0),
-            ),
-            const Spacer(),
-            FilterChip(
-              label: const Text('Serbest'),
-              selected: freeOnly,
-              onSelected: (v) => setState(() => freeOnly = v),
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${results.length} oyuncu · ${filter.sort.label} ${filter.ascending ? '↑' : '↓'}'
+                  '${results.length > shownLimit ? ' · ilk $shownLimit' : ''}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
+              if (active > 0)
+                TextButton(onPressed: () => setState(filter.reset), child: const Text('Filtreleri temizle')),
+            ],
+          ),
         ),
         Card(
           child: Column(
             children: [
-              for (final (player, _) in results.take(60))
+              for (final player in results.take(shownLimit))
                 ListTile(
                   dense: true,
                   leading: SizedBox(width: 36, child: Text(positionLabels[player.primaryPosition]!)),
@@ -188,7 +196,7 @@ class _MarketViewState extends State<_MarketView> {
                   trailing: Pill(scoutedLabel(career, player)),
                   onTap: () => showPlayerSheet(context, controller, player),
                 ),
-              if (results.isEmpty) const ListTile(title: Text('Sonuç yok')),
+              if (results.isEmpty) const ListTile(title: Text('Bu ölçütlerde oyuncu yok')),
             ],
           ),
         ),
