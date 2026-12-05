@@ -1,3 +1,12 @@
+enum Flank {
+  left('L'),
+  right('R');
+
+  const Flank(this.code);
+
+  final String code;
+}
+
 enum Position {
   gk('GK'),
   cb('CB'),

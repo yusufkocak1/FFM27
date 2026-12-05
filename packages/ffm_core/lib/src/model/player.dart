@@ -16,6 +16,7 @@ class Player {
     required this.contractUntil,
     required this.attributes,
     this.youth = false,
+    this.flanks = const {},
   });
 
   factory Player.fromJson(Map<String, dynamic> json) => Player(
@@ -31,6 +32,7 @@ class Player {
         contractUntil: DateTime.parse(json['contractUntil'] as String),
         attributes: Map<String, int>.from(json['attributes'] as Map),
         youth: json['youth'] as bool? ?? false,
+        flanks: _flanks(json['flank'] as String?),
       );
 
   final String id;
@@ -45,6 +47,7 @@ class Player {
   DateTime contractUntil;
   final Map<String, int> attributes;
   final bool youth;
+  final Set<Flank> flanks;
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -59,6 +62,14 @@ class Player {
         'contractUntil': _date(contractUntil),
         'attributes': attributes,
         if (youth) 'youth': true,
+        if (flanks.isNotEmpty) 'flank': flanks.length == 2 ? 'B' : flanks.first.code,
+      };
+
+  static Set<Flank> _flanks(String? code) => switch (code) {
+        'L' => {Flank.left},
+        'R' => {Flank.right},
+        'B' => {Flank.left, Flank.right},
+        _ => const {},
       };
 
   static String _date(DateTime d) =>

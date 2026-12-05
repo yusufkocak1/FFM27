@@ -49,6 +49,7 @@ class MarketFilter {
   bool freeOnly = false;
   bool endingContract = false;
   Foot? foot;
+  Flank? flank;
   String? leagueId;
   MarketSort sort = MarketSort.rating;
   bool ascending = false;
@@ -62,6 +63,7 @@ class MarketFilter {
       (freeOnly ? 1 : 0) +
       (endingContract ? 1 : 0) +
       (foot != null ? 1 : 0) +
+      (flank != null ? 1 : 0) +
       (leagueId != null ? 1 : 0) +
       attributes.length;
 
@@ -76,6 +78,7 @@ class MarketFilter {
     freeOnly = false;
     endingContract = false;
     foot = null;
+    flank = null;
     leagueId = null;
     sort = MarketSort.rating;
     ascending = false;
@@ -107,6 +110,7 @@ class MarketSearch {
       }
       if (needle.isNotEmpty && !player.name.toLowerCase().contains(needle)) continue;
       if (filter.foot != null && player.foot != filter.foot) continue;
+      if (filter.flank != null && !player.flanks.contains(filter.flank)) continue;
       if (filter.endingContract && !contractEnding(career, player)) continue;
       final age = ageOf(world, player);
       if (age < filter.minAge || age > filter.maxAge) continue;

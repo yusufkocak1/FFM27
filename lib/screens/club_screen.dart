@@ -136,7 +136,7 @@ class ClubScreen extends StatelessWidget {
                         for (final player in players)
                           ListTile(
                             dense: true,
-                            leading: SizedBox(width: 36, child: Text(positionLabels[player.primaryPosition]!)),
+                            leading: SizedBox(width: 36, child: Text(playerLabel(player))),
                             title: Row(
                               children: [
                                 Flexible(

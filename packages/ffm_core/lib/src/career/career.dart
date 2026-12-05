@@ -546,10 +546,11 @@ class Career {
     final used = <Player>{...kept.whereType<Player>()};
     final starters = <LineupSlot>[];
     for (final (i, position) in positions.indexed) {
-      final player = kept[i] ?? _bestFor(position, squad.where((p) => available(p) && !used.contains(p)));
+      final flank = selection.formation.flanks[i];
+      final player = kept[i] ?? _bestFor(position, flank, squad.where((p) => available(p) && !used.contains(p)));
       if (player == null) continue;
       used.add(player);
-      starters.add(LineupSlot(position, player));
+      starters.add(LineupSlot(position, player, flank: flank));
     }
     final rest = squad.where((p) => available(p) && !used.contains(p)).toList()
       ..sort((a, b) => _bestRating(b).compareTo(_bestRating(a)));
@@ -560,11 +561,11 @@ class Career {
     return Lineup(formation: selection.formation, starters: starters, bench: bench, tactic: selection.tactic);
   }
 
-  Player? _bestFor(Position position, Iterable<Player> candidates) {
+  Player? _bestFor(Position position, Flank? flank, Iterable<Player> candidates) {
     Player? best;
     var bestRating = double.negativeInfinity;
     for (final player in candidates) {
-      final rating = world.weights.rating(player, position);
+      final rating = world.weights.rating(player, position, flank);
       if (rating > bestRating) {
         best = player;
         bestRating = rating;

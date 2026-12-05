@@ -125,6 +125,18 @@ EA_POSITION_MAP = {
     "CF": "ST", "ST": "ST",
 }
 
+EA_FLANK_MAP = {
+    "LB": "L", "LWB": "L", "LM": "L", "LW": "L",
+    "RB": "R", "RWB": "R", "RM": "R", "RW": "R",
+}
+
+TM_FLANK_MAP = {
+    "Left-Back": "L", "Right-Back": "R", "Left Midfield": "L", "Right Midfield": "R",
+    "Left Winger": "L", "Right Winger": "R",
+}
+
+FLANK_POSITIONS = {"FB", "W"}
+
 TM_SUB_POSITION_MAP = {
     "Goalkeeper": "GK", "Centre-Back": "CB", "Left-Back": "FB", "Right-Back": "FB",
     "Defensive Midfield": "DM", "Central Midfield": "CM", "Attacking Midfield": "AM",

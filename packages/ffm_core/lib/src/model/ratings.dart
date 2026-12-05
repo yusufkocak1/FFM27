@@ -13,6 +13,7 @@ class PositionWeights {
       });
 
   static const double unfamiliarPenalty = 0.85;
+  static const double wrongFlankPenalty = 0.93;
 
   Map<String, dynamic> toJson() => {for (final e in _weights.entries) e.key.code: e.value};
 
@@ -28,9 +29,11 @@ class PositionWeights {
     return sum / _totals[position]!;
   }
 
-  double rating(Player player, Position position) {
-    final value = raw(player, position);
-    return player.positions.contains(position) ? value : value * unfamiliarPenalty;
+  double rating(Player player, Position position, [Flank? flank]) {
+    var value = raw(player, position);
+    if (!player.positions.contains(position)) value *= unfamiliarPenalty;
+    if (flank != null && player.flanks.isNotEmpty && !player.flanks.contains(flank)) value *= wrongFlankPenalty;
+    return value;
   }
 
   Set<String> keysFor(Position position) => _weights[position]!.keys.toSet();

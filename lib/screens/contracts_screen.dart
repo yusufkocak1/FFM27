@@ -84,7 +84,7 @@ class ContractsScreen extends StatelessWidget {
                                     children: [
                                       Text(player.name, style: const TextStyle(fontWeight: FontWeight.w800)),
                                       Text(
-                                        '${positionLabels[player.primaryPosition]} · ${ageOf(world, player)} yaş · '
+                                        '${playerLabel(player)} · ${ageOf(world, player)} yaş · '
                                         '${money(player.wage)} → ${money(market.renewalDemand(player))}/hf',
                                         style: theme.textTheme.bodySmall,
                                       ),

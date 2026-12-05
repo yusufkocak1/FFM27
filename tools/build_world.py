@@ -176,6 +176,8 @@ class World:
             "_league": league,
             "_overall": int(row["overall"]),
         }
+        if row["flank"] is not None and not pd.isna(row["flank"]):
+            player["flank"] = row["flank"]
         tm_index = self.ea_tm.get(index)
         if tm_index is not None:
             tm = self.tm_players.loc[tm_index]
@@ -230,6 +232,13 @@ class World:
                     split = config.WIKI_POSITION_SPLIT.get(entry["position"], config.WIKI_POSITION_SPLIT["MF"])
                     positions = [str(self.rng.choice(list(split), p=list(split.values())))]
                 player["positions"] = positions
+                flank = None
+                if fc is not None and isinstance(fc["flank"], str):
+                    flank = fc["flank"]
+                elif tm is not None:
+                    flank = config.TM_FLANK_MAP.get(tm["sub_position"])
+                if flank:
+                    player["flank"] = flank
 
                 if fc is not None:
                     player["birthDate"] = fc["birth_date"]
@@ -294,6 +303,15 @@ class World:
                 })
                 added[club["id"]] += 1
         self.report["youthPlayersAdded"] = dict(added)
+
+    def assign_flanks(self):
+        assigned = 0
+        for player in self.players:
+            if player.get("flank") or not config.FLANK_POSITIONS.intersection(player["positions"]):
+                continue
+            player["flank"] = sources.fallback_flank(player["id"], player.get("foot"))
+            assigned += 1
+        self.report["flanksGenerated"] = assigned
 
     def fit_value_model(self):
         rows = [(p, attributes.best_rating(p["attributes"], p["positions"])) for p in self.players]
@@ -432,7 +450,7 @@ class World:
         self.report["leagues"] = summary
 
     def to_json(self) -> dict:
-        keys = ["id", "name", "birthDate", "nationality", "clubId", "positions", "foot", "value", "wage", "contractUntil", "youth", "attributes"]
+        keys = ["id", "name", "birthDate", "nationality", "clubId", "positions", "foot", "flank", "value", "wage", "contractUntil", "youth", "attributes"]
         return {
             "version": 1,
             "season": config.SEASON,
@@ -517,6 +535,7 @@ def main():
         world.add_ea_league(league)
     world.add_ea_league(config.OTHER_CLUBS_LEAGUE, world.pool_clubs())
     world.fill_squads()
+    world.assign_flanks()
     world.fit_value_model()
     world.finalize_contracts_and_wages()
     world.club_reputation()

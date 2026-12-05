@@ -155,6 +155,22 @@ class _FilterSheetState extends State<_FilterSheet> {
                   filter.maxPriceStep = v.end.round();
                 }),
               ),
+              _section('Taraf'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Sol'),
+                    selected: filter.flank == Flank.left,
+                    onSelected: (v) => _change(() => filter.flank = v ? Flank.left : null),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Sağ'),
+                    selected: filter.flank == Flank.right,
+                    onSelected: (v) => _change(() => filter.flank = v ? Flank.right : null),
+                  ),
+                ],
+              ),
               _section('Diğer'),
               Wrap(
                 spacing: 8,

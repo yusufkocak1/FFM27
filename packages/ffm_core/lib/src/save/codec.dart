@@ -155,7 +155,7 @@ class SaveCodec {
         'f': l.formation.name,
         't': l.tactic.index,
         's': [
-          for (final s in l.starters) [s.position.code, refs.encode(s.player)],
+          for (final s in l.starters) [s.position.code, refs.encode(s.player), s.flank?.code],
         ],
         'b': _ids(l.bench),
       };
@@ -165,10 +165,16 @@ class SaveCodec {
         tactic: Tactic.values[j['t'] as int],
         starters: [
           for (final s in j['s'] as List)
-            LineupSlot(Position.fromCode((s as List)[0] as String), refs.decode(s[1] as String)),
+            LineupSlot(
+              Position.fromCode((s as List)[0] as String),
+              refs.decode(s[1] as String),
+              flank: s.length > 2 ? _flank(s[2] as String?) : null,
+            ),
         ],
         bench: _players(j['b']),
       );
+
+  Flank? _flank(String? code) => code == null ? null : Flank.values.firstWhere((f) => f.code == code);
 
   List<Object> fixture(Fixture f) => [f.round, f.homeClubId, f.awayClubId];
 

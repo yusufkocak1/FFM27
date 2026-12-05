@@ -21,8 +21,19 @@ String money(int amount) {
   return '€$amount';
 }
 
-double playerRating(World world, Player player, [Position? position]) =>
-    world.weights.rating(player, position ?? player.primaryPosition);
+double playerRating(World world, Player player, [Position? position, Flank? flank]) =>
+    world.weights.rating(player, position ?? player.primaryPosition, flank);
+
+String slotLabel(Position position, Flank? flank) => switch ((position, flank)) {
+  (Position.fb, Flank.left) => 'SLB',
+  (Position.fb, Flank.right) => 'SĞB',
+  (Position.w, Flank.left) => 'SLK',
+  (Position.w, Flank.right) => 'SĞK',
+  _ => positionLabels[position]!,
+};
+
+String playerLabel(Player player, [Position? position]) =>
+    slotLabel(position ?? player.primaryPosition, player.flanks.length == 1 ? player.flanks.first : null);
 
 double bestRating(World world, Player player) =>
     Position.values.map((p) => world.weights.rating(player, p)).reduce(max);

@@ -17,6 +17,7 @@ python3 tools/build_world.py
 | 1. Lig özellikleri | Varsa FC 26 kaydı, yoksa mevki profilinden kontrollü rastgele üretim |
 | Teknik direktörler | Vikipedi lig sezon sayfalarındaki "Personnel" tablosu, yoksa kulüp sayfası bilgi kutusu |
 | Tesis ve personel | Kulüp itibarından türetilen başlangıç değerleri |
+| Sol/sağ taraf (bek, kanat) | EA ayrıntılı mevkileri (LB, RB, LW, RW...), Transfermarkt alt mevkisi; yoksa ayak ve oyuncu kimliğinden türetme |
 | Eksik değerler | Eşleşen oyunculardan öğrenilen değer modeli (reyting, yaş, lig) |
 
 Elle düzeltmeler: `tools/data/overrides.json`

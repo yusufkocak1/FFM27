@@ -69,7 +69,7 @@ class MatchSideState {
 
   void reassign(Player player, Position position) {
     final index = slots.indexWhere((s) => identical(s.player, player));
-    slots[index] = LineupSlot(position, player);
+    slots[index] = LineupSlot(position, player, flank: slots[index].flank);
     _refresh();
   }
 
@@ -78,11 +78,11 @@ class MatchSideState {
     _refresh();
   }
 
-  Player? bestReplacement(Position position) {
+  Player? bestReplacement(Position position, [Flank? flank]) {
     Player? best;
     var bestRating = double.negativeInfinity;
     for (final candidate in availableBench) {
-      final rating = weights.rating(candidate, position);
+      final rating = weights.rating(candidate, position, flank);
       if (rating > bestRating) {
         best = candidate;
         bestRating = rating;
@@ -345,8 +345,8 @@ class MatchSimulation {
     final own = side(s);
     final outfield = own.slots.where((slot) => slot.position != Position.gk).toList();
     if (outfield.isEmpty) return;
-    outfield
-        .sort((a, b) => own.weights.rating(a.player, a.position).compareTo(own.weights.rating(b.player, b.position)));
+    outfield.sort((a, b) =>
+        own.weights.rating(a.player, a.position, a.flank).compareTo(own.weights.rating(b.player, b.position, b.flank)));
     final weakest = outfield.first.player;
     final benchKeeper = own.availableBench.where((p) => p.isGoalkeeper).firstOrNull;
     if (benchKeeper != null && own.substitutionsUsed < own.substitutionLimit) {
@@ -373,7 +373,7 @@ class MatchSimulation {
     emit(MatchEvent(
         minute: minute, addedTime: added, type: MatchEventType.injury, side: s, player: player, injuryWeeks: weeks));
     final slot = own.lineup.slotOf(player)!;
-    final replacement = own.canSubstitute ? own.bestReplacement(slot.position) : null;
+    final replacement = own.canSubstitute ? own.bestReplacement(slot.position, slot.flank) : null;
     if (replacement != null) {
       own.substitute(player, replacement);
       emit(MatchEvent(
@@ -405,7 +405,7 @@ class MatchSimulation {
     var weakestRating = double.infinity;
     for (final slot in own.slots) {
       if (slot.position == Position.gk) continue;
-      final rating = own.weights.rating(slot.player, slot.position) + _random.nextDouble() * 1.5;
+      final rating = own.weights.rating(slot.player, slot.position, slot.flank) + _random.nextDouble() * 1.5;
       if (rating < weakestRating) {
         weakest = slot;
         weakestRating = rating;

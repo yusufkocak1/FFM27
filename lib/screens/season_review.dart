@@ -176,7 +176,7 @@ class SeasonReview extends StatelessWidget {
                 ListTile(
                   dense: true,
                   title: Text(p.name),
-                  subtitle: Text('${positionLabels[p.primaryPosition]} · ${ageOf(world, p)} yaş'),
+                  subtitle: Text('${playerLabel(p)} · ${ageOf(world, p)} yaş'),
                   trailing: RatingChip(bestRating(world, p)),
                 ),
             ],

@@ -97,7 +97,7 @@ class SquadTab extends StatelessWidget {
             for (final p in squad)
               if (!starters.contains(p) && !lineup.bench.contains(p)) p,
           ],
-          rating: (player, position) => playerRating(world, player, position),
+          rating: (player, position, flank) => playerRating(world, player, position, flank),
           status: (player) {
             final injury = career.injuries.weeksLeft(player);
             if (injury != null) return 'Sakat · $injury hafta';

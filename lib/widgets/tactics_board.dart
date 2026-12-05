@@ -28,7 +28,7 @@ class TacticsBoard extends StatelessWidget {
   final List<Player> reserves;
   final String benchTitle;
   final String? hint;
-  final double Function(Player player, Position position) rating;
+  final double Function(Player player, Position position, Flank? flank) rating;
   final String? Function(Player player)? status;
   final bool Function(Player dragged, int? slot, Player? target)? canAccept;
   final BoardMove onMove;
@@ -185,12 +185,12 @@ class TacticsBoard extends StatelessWidget {
 
   Widget _node(BuildContext context, int index, LineupSlot slot) {
     final player = slot.player;
-    final value = rating(player, slot.position);
+    final value = rating(player, slot.position, slot.flank);
     final note = status?.call(player);
     Widget face({bool hot = false, double scale = 1}) => Transform.scale(
       scale: scale,
       child: _NodeFace(
-        position: positionLabels[slot.position]!,
+        position: slotLabel(slot.position, slot.flank),
         name: _lastName(player),
         rating: value,
         warning: note != null,
@@ -231,12 +231,12 @@ class TacticsBoard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(positionLabels[player.primaryPosition]!, style: theme.textTheme.labelSmall),
+          Text(playerLabel(player), style: theme.textTheme.labelSmall),
           const SizedBox(width: 6),
           Text(_lastName(player), style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(width: 6),
           Text(
-            rating(player, player.primaryPosition).toStringAsFixed(1),
+            rating(player, player.primaryPosition, null).toStringAsFixed(1),
             style: TextStyle(fontWeight: FontWeight.w800, color: blocked ? AppColors.loss : AppColors.green),
           ),
           if (blocked)

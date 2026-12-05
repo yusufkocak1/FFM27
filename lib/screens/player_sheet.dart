@@ -88,7 +88,7 @@ class _PlayerSheetState extends State<_PlayerSheet> {
                 children: [
                   Text(player.name, style: theme.textTheme.headlineSmall),
                   Text(
-                    '${player.positions.map((p) => positionLabels[p]).join(', ')} · ${ageOf(world, player)} yaş'
+                    '${player.positions.map((p) => playerLabel(player, p)).join(', ')} · ${ageOf(world, player)} yaş'
                     '${player.nationality != null ? ' · ${player.nationality}' : ''}',
                     style: theme.textTheme.bodyMedium,
                   ),

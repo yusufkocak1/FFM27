@@ -72,7 +72,22 @@ def load_ea(name: str) -> pd.DataFrame:
         if source in raw.columns:
             df[target] = raw[source].values
     df["positions"] = df["ea_positions"].apply(_map_positions)
+    df["flank"] = df["ea_positions"].apply(_map_flank)
     return df.reset_index(drop=True)
+
+
+def _map_flank(ea_positions: list[str]) -> str | None:
+    sides = {config.EA_FLANK_MAP[p.strip()] for p in ea_positions if p.strip() in config.EA_FLANK_MAP}
+    if not sides:
+        return None
+    return "B" if len(sides) == 2 else sides.pop()
+
+
+def fallback_flank(player_id: str, foot: str | None) -> str:
+    bucket = sum(player_id.encode()) % 100
+    if bucket < 35:
+        return "B"
+    return "L" if foot == "l" else "R"
 
 
 def _map_positions(ea_positions: list[str]) -> list[str]:

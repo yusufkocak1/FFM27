@@ -4,9 +4,10 @@ import '../model/ratings.dart';
 import 'formation.dart';
 
 class LineupSlot {
-  LineupSlot(this.position, this.player);
+  LineupSlot(this.position, this.player, {this.flank});
 
   final Position position;
+  final Flank? flank;
   Player player;
 }
 
@@ -29,7 +30,7 @@ class Lineup {
 
   Lineup copy() => Lineup(
         formation: formation,
-        starters: [for (final s in starters) LineupSlot(s.position, s.player)],
+        starters: [for (final s in starters) LineupSlot(s.position, s.player, flank: s.flank)],
         bench: List.of(bench),
         tactic: tactic,
       );
@@ -50,7 +51,7 @@ class LineupPicker {
     final candidates = <(int, Player, double)>[];
     for (var slot = 0; slot < formation.slots.length; slot++) {
       for (final player in pool) {
-        candidates.add((slot, player, weights.rating(player, formation.slots[slot])));
+        candidates.add((slot, player, weights.rating(player, formation.slots[slot], formation.flanks[slot])));
       }
     }
     candidates.sort((a, b) => b.$3.compareTo(a.$3));
@@ -64,7 +65,7 @@ class LineupPicker {
     }
     final starters = [
       for (var slot = 0; slot < formation.slots.length; slot++)
-        if (chosen[slot] != null) LineupSlot(formation.slots[slot], chosen[slot]!),
+        if (chosen[slot] != null) LineupSlot(formation.slots[slot], chosen[slot]!, flank: formation.flanks[slot]),
     ];
     final rest = [
       for (final p in pool)
@@ -85,7 +86,7 @@ class LineupPicker {
     var bestScore = double.negativeInfinity;
     for (final formation in Formation.all) {
       final lineup = pick(squad, formation, available: available, tactic: tactic);
-      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.rating(s.player, s.position));
+      final score = lineup.starters.fold(0.0, (sum, s) => sum + weights.rating(s.player, s.position, s.flank));
       if (score > bestScore) {
         best = lineup;
         bestScore = score;

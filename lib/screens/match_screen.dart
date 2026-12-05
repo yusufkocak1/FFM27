@@ -340,7 +340,7 @@ class _MatchScreenState extends State<MatchScreen> {
           const SizedBox(height: 4),
           for (final slot in lineup.starters)
             Text(
-              '${positionLabels[slot.position]} ${slot.player.name}',
+              '${slotLabel(slot.position, slot.flank)} ${slot.player.name}',
               style: theme.textTheme.bodySmall,
               overflow: TextOverflow.ellipsis,
             ),
@@ -446,7 +446,7 @@ class _MatchScreenState extends State<MatchScreen> {
                 bench: own.availableBench.toList(),
                 benchTitle: 'Yedekler',
                 hint: null,
-                rating: (player, position) => playerRating(world, player, position),
+                rating: (player, position, flank) => playerRating(world, player, position, flank),
                 canAccept: (dragged, slot, target) {
                   if (!own.canSubstitute) return false;
                   final incoming = slot != null ? dragged : target!;

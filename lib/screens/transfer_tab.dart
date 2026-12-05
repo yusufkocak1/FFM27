@@ -186,7 +186,7 @@ class _MarketViewState extends State<_MarketView> {
               for (final player in results.take(shownLimit))
                 ListTile(
                   dense: true,
-                  leading: SizedBox(width: 36, child: Text(positionLabels[player.primaryPosition]!)),
+                  leading: SizedBox(width: 36, child: Text(playerLabel(player))),
                   title: Text(player.name, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(
                     '${clubName(world, player.clubId)} · ${ageOf(world, player)} yaş · ${money(player.value)}',
