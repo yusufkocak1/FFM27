@@ -29,11 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("fixed") {
+            storeFile = rootProject.file("keystore/ffm27.jks")
+            storePassword = "ffm27keys"
+            keyAlias = "ffm27"
+            keyPassword = "ffm27keys"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (rootProject.file("keystore/ffm27.jks").exists()) {
+                signingConfigs.getByName("fixed")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
