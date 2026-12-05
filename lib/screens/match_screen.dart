@@ -8,6 +8,7 @@ import '../game/format.dart';
 import '../game/game_controller.dart';
 import '../theme/app_theme.dart';
 import '../widgets/club_badge.dart';
+import '../widgets/tactics_board.dart';
 
 class MatchScreen extends StatefulWidget {
   const MatchScreen({super.key, required this.match, required this.controller, required this.mode});
@@ -413,45 +414,60 @@ class _MatchScreenState extends State<MatchScreen> {
     final wasRunning = !paused;
     _pause();
     final own = sim.side(userSide);
-    final out = await showModalBottomSheet<Player>(
+    await showModalBottomSheet<void>(
       context: context,
-      builder: (context) => ListView(
-        children: [
-          const ListTile(title: Text('Çıkacak oyuncu')),
-          for (final (position, player) in own.onPitch)
-            ListTile(
-              leading: Text(positionLabels[position]!),
-              title: Text(player.name),
-              trailing: Text(playerRating(world, player, position).toStringAsFixed(1)),
-              onTap: () => Navigator.pop(context, player),
-            ),
-        ],
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheet) => DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.95,
+          maxChildSize: 0.95,
+          builder: (context, scroll) => ListView(
+            controller: scroll,
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('Oyuncu değişikliği', style: Theme.of(context).textTheme.titleLarge)),
+                  Pill('${own.substitutionLimit - own.substitutionsUsed} hak'),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                own.canSubstitute
+                    ? 'Yedekten bir oyuncuyu sahadaki oyuncunun üzerine sürükle.'
+                    : 'Değişiklik hakkın bitti.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 10),
+              TacticsBoard(
+                formation: own.lineup.formation,
+                slots: own.slots,
+                bench: own.availableBench.toList(),
+                benchTitle: 'Yedekler',
+                hint: null,
+                rating: (player, position) => playerRating(world, player, position),
+                canAccept: (dragged, slot, target) {
+                  if (!own.canSubstitute) return false;
+                  final incoming = slot != null ? dragged : target!;
+                  final out = slot != null ? own.slots[slot].player : dragged;
+                  return own.availableBench.contains(incoming) && own.slots.any((s) => identical(s.player, out));
+                },
+                onMove: (dragged, {slot, target}) {
+                  final incoming = slot != null ? dragged : target!;
+                  final out = slot != null ? own.slots[slot].player : dragged;
+                  sim.substitute(userSide, out, incoming);
+                  feed.add((sim.events.last, commentary.describe(sim.events.last)));
+                  setSheet(() {});
+                  setState(() {});
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
-    if (out == null || !context.mounted) return;
-    final position = own.onPitch.firstWhere((e) => e.$2 == out).$1;
-    final incoming = await showModalBottomSheet<Player>(
-      context: context,
-      builder: (context) => ListView(
-        children: [
-          ListTile(title: Text('${out.name} yerine (${positionLabels[position]})')),
-          for (final player
-              in own.availableBench.toList()
-                ..sort((a, b) => playerRating(world, b, position).compareTo(playerRating(world, a, position))))
-            ListTile(
-              leading: Text(positionLabels[player.primaryPosition]!),
-              title: Text(player.name),
-              trailing: Text(playerRating(world, player, position).toStringAsFixed(1)),
-              onTap: () => Navigator.pop(context, player),
-            ),
-        ],
-      ),
-    );
-    if (incoming == null) return;
-    sim.substitute(userSide, out, incoming);
-    feed.add((sim.events.last, commentary.describe(sim.events.last)));
-    setState(() {});
-    if (wasRunning) _play();
+    if (wasRunning && mounted && result == null) _play();
   }
 }
 
