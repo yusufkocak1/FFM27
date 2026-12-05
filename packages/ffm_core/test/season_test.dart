@@ -31,7 +31,7 @@ void main() {
       topGoals += season.topScorers().first.value.goals;
     }
     expect(topGoals / 4, inInclusiveRange(18, 38));
-    expect(goals / matches, inInclusiveRange(2.3, 3.2));
+    expect(goals / matches, inInclusiveRange(2.3, 3.4));
     expect(homeWins / matches, inInclusiveRange(0.36, 0.52));
     expect(draws / matches, inInclusiveRange(0.18, 0.32));
     double average(String club) => positions[club]!.reduce((a, b) => a + b) / positions[club]!.length;

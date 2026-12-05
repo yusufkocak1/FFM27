@@ -1,5 +1,2346 @@
 {
-  "players": {},
+  "players": {
+    "ea277211": {
+      "clubId": "trabzonspor"
+    },
+    "ea77080": {
+      "clubId": "samsunspor"
+    },
+    "ea254247": {
+      "clubId": "konyaspor"
+    },
+    "ea224970": {
+      "clubId": "konyaspor"
+    },
+    "ea247025": {
+      "clubId": "kocaelispor"
+    },
+    "ea229448": {
+      "clubId": "kocaelispor"
+    },
+    "ea80731": {
+      "clubId": "eyupspor"
+    },
+    "ea252870": {
+      "clubId": "alanyaspor"
+    },
+    "ea254824": {
+      "clubId": "genclerbirligi"
+    },
+    "ea74480": {
+      "clubId": "genclerbirligi"
+    },
+    "ea263193": {
+      "clubId": "galatasaray"
+    },
+    "ea278587": {
+      "clubId": "galatasaray"
+    },
+    "ea241721": {
+      "clubId": "galatasaray"
+    },
+    "w-boluspor-can-arda-yilmaz": {
+      "clubId": "galatasaray"
+    },
+    "ea259747": {
+      "clubId": "erzurumspor"
+    },
+    "ea272399": {
+      "clubId": "erzurumspor"
+    },
+    "ea273948": {
+      "clubId": "fenerbahce"
+    },
+    "ea264035": {
+      "clubId": "kasimpasa"
+    },
+    "ea269187": {
+      "clubId": "gaziantep"
+    },
+    "ea269003": {
+      "clubId": "gaziantep"
+    },
+    "ea264219": {
+      "clubId": "besiktas"
+    },
+    "ea268802": {
+      "clubId": "besiktas"
+    },
+    "ea277144": {
+      "clubId": "besiktas"
+    },
+    "ea248474": {
+      "clubId": "goztepe"
+    },
+    "ea232119": {
+      "clubId": "corum"
+    },
+    "ea235889": {
+      "clubId": "corum"
+    },
+    "ea240833": {
+      "clubId": "corum"
+    },
+    "ea262988": {
+      "clubId": "corum"
+    },
+    "ea252942": {
+      "clubId": "rizespor"
+    },
+    "ea278964": {
+      "clubId": "rizespor"
+    },
+    "ea235840": {
+      "clubId": "afc-bournemouth"
+    },
+    "ea261188": {
+      "clubId": "manchester-city"
+    },
+    "ea247090": {
+      "clubId": "manchester-city"
+    },
+    "ea199914": {
+      "clubId": "manchester-city"
+    },
+    "ea268737": {
+      "clubId": "manchester-city"
+    },
+    "ea224081": {
+      "clubId": "manchester-city"
+    },
+    "ea76250": {
+      "clubId": "manchester-city"
+    },
+    "ea82843": {
+      "clubId": "manchester-city"
+    },
+    "ea81539": {
+      "clubId": "manchester-city"
+    },
+    "ea271227": {
+      "clubId": "manchester-city"
+    },
+    "ea76616": {
+      "clubId": "manchester-city"
+    },
+    "ea229942": {
+      "clubId": "crystal-palace"
+    },
+    "ea74483": {
+      "clubId": "crystal-palace"
+    },
+    "ea251806": {
+      "clubId": "crystal-palace"
+    },
+    "ea278012": {
+      "clubId": "crystal-palace"
+    },
+    "ea229984": {
+      "clubId": "crystal-palace"
+    },
+    "ea238717": {
+      "clubId": "coventry-city"
+    },
+    "ea81538": {
+      "clubId": "coventry-city"
+    },
+    "ea227370": {
+      "clubId": "leeds-united"
+    },
+    "ea269728": {
+      "clubId": "leeds-united"
+    },
+    "ea254548": {
+      "clubId": "leeds-united"
+    },
+    "ea252793": {
+      "clubId": "aston-villa"
+    },
+    "ea259197": {
+      "clubId": "aston-villa"
+    },
+    "ea74449": {
+      "clubId": "aston-villa"
+    },
+    "ea264652": {
+      "clubId": "liverpool"
+    },
+    "ea79922": {
+      "clubId": "liverpool"
+    },
+    "ea79271": {
+      "clubId": "liverpool"
+    },
+    "ea274915": {
+      "clubId": "brentford"
+    },
+    "ea225782": {
+      "clubId": "everton"
+    },
+    "ea206517": {
+      "clubId": "everton"
+    },
+    "ea202811": {
+      "clubId": "chelsea"
+    },
+    "ea75086": {
+      "clubId": "arsenal"
+    },
+    "ea278779": {
+      "clubId": "arsenal"
+    },
+    "ea237985": {
+      "clubId": "sunderland"
+    },
+    "ea85425": {
+      "clubId": "sunderland"
+    },
+    "ea256420": {
+      "clubId": "sunderland"
+    },
+    "ea85136": {
+      "clubId": "sunderland"
+    },
+    "ea260478": {
+      "clubId": "hull-city"
+    },
+    "ea260653": {
+      "clubId": "hull-city"
+    },
+    "ea276372": {
+      "clubId": "hull-city"
+    },
+    "ea73884": {
+      "clubId": "hull-city"
+    },
+    "ea266609": {
+      "clubId": "hull-city"
+    },
+    "ea76410": {
+      "clubId": "hull-city"
+    },
+    "ea256476": {
+      "clubId": "hull-city"
+    },
+    "ea268896": {
+      "clubId": "fulham"
+    },
+    "ea84290": {
+      "clubId": "fulham"
+    },
+    "ea261264": {
+      "clubId": "fulham"
+    },
+    "ea239373": {
+      "clubId": "ipswich"
+    },
+    "ea231521": {
+      "clubId": "ipswich"
+    },
+    "ea258230": {
+      "clubId": "brighton"
+    },
+    "ea253433": {
+      "clubId": "brighton"
+    },
+    "ea259031": {
+      "clubId": "nott-m-forest"
+    },
+    "ea237646": {
+      "clubId": "nott-m-forest"
+    },
+    "ea260398": {
+      "clubId": "villarreal-cf"
+    },
+    "ea246174": {
+      "clubId": "valencia-cf"
+    },
+    "ea260815": {
+      "clubId": "valencia-cf"
+    },
+    "ea271150": {
+      "clubId": "valencia-cf"
+    },
+    "ea262657": {
+      "clubId": "sevilla-fc"
+    },
+    "ea245630": {
+      "clubId": "sevilla-fc"
+    },
+    "ea275507": {
+      "clubId": "real-sociedad"
+    },
+    "ea278923": {
+      "clubId": "real-sociedad"
+    },
+    "ea271916": {
+      "clubId": "rcd-espanyol"
+    },
+    "ea246113": {
+      "clubId": "rayo-vallecano"
+    },
+    "ea228413": {
+      "clubId": "rayo-vallecano"
+    },
+    "ea279569": {
+      "clubId": "rayo-vallecano"
+    },
+    "ea244472": {
+      "clubId": "malaga-cf"
+    },
+    "ea70448": {
+      "clubId": "malaga-cf"
+    },
+    "ea275978": {
+      "clubId": "levante-ud"
+    },
+    "ea75736": {
+      "clubId": "levante-ud"
+    },
+    "ea259423": {
+      "clubId": "getafe-cf"
+    },
+    "ea230666": {
+      "clubId": "fc-barcelona"
+    },
+    "ea241671": {
+      "clubId": "fc-barcelona"
+    },
+    "ea260561": {
+      "clubId": "elche-cf"
+    },
+    "ea213565": {
+      "clubId": "elche-cf"
+    },
+    "ea262479": {
+      "clubId": "elche-cf"
+    },
+    "ea231612": {
+      "clubId": "ca-osasuna"
+    },
+    "ea243630": {
+      "clubId": "atletico-de-madrid"
+    },
+    "ea258753": {
+      "clubId": "celta"
+    },
+    "ea75198": {
+      "clubId": "venezia"
+    },
+    "ea239679": {
+      "clubId": "venezia"
+    },
+    "ea75156": {
+      "clubId": "venezia"
+    },
+    "ea235304": {
+      "clubId": "udinese"
+    },
+    "ea79300": {
+      "clubId": "udinese"
+    },
+    "ea257896": {
+      "clubId": "torino"
+    },
+    "ea225439": {
+      "clubId": "torino"
+    },
+    "ea230670": {
+      "clubId": "torino"
+    },
+    "ea252143": {
+      "clubId": "torino"
+    },
+    "ea276314": {
+      "clubId": "torino"
+    },
+    "ea225263": {
+      "clubId": "sassuolo"
+    },
+    "ea251464": {
+      "clubId": "sassuolo"
+    },
+    "ea271577": {
+      "clubId": "sassuolo"
+    },
+    "ea247888": {
+      "clubId": "sassuolo"
+    },
+    "ea255900": {
+      "clubId": "monza"
+    },
+    "ea70252": {
+      "clubId": "monza"
+    },
+    "ea276680": {
+      "clubId": "monza"
+    },
+    "ea246457": {
+      "clubId": "monza"
+    },
+    "ea260601": {
+      "clubId": "monza"
+    },
+    "ea268683": {
+      "clubId": "monza"
+    },
+    "ea273936": {
+      "clubId": "lecce"
+    },
+    "ea266049": {
+      "clubId": "lecce"
+    },
+    "ea258683": {
+      "clubId": "lecce"
+    },
+    "ea258924": {
+      "clubId": "lecce"
+    },
+    "ea228383": {
+      "clubId": "juventus"
+    },
+    "ea254022": {
+      "clubId": "juventus"
+    },
+    "ea259868": {
+      "clubId": "juventus"
+    },
+    "ea266728": {
+      "clubId": "frosinone"
+    },
+    "ea270518": {
+      "clubId": "frosinone"
+    },
+    "ea253473": {
+      "clubId": "como"
+    },
+    "ea236610": {
+      "clubId": "como"
+    },
+    "ea228789": {
+      "clubId": "como"
+    },
+    "ea240452": {
+      "clubId": "cagliari"
+    },
+    "ea264683": {
+      "clubId": "cagliari"
+    },
+    "ea242916": {
+      "clubId": "cagliari"
+    },
+    "ea270341": {
+      "clubId": "cagliari"
+    },
+    "ea257278": {
+      "clubId": "bologna"
+    },
+    "ea74566": {
+      "clubId": "bologna"
+    },
+    "ea208461": {
+      "clubId": "as-roma"
+    },
+    "ea242835": {
+      "clubId": "as-roma"
+    },
+    "ea260145": {
+      "clubId": "ac-milan"
+    },
+    "ea266500": {
+      "clubId": "atalanta"
+    },
+    "ea251892": {
+      "clubId": "fiorentina"
+    },
+    "ea70480": {
+      "clubId": "fiorentina"
+    },
+    "ea240950": {
+      "clubId": "fiorentina"
+    },
+    "ea258906": {
+      "clubId": "fiorentina"
+    },
+    "ea235842": {
+      "clubId": "lazio"
+    },
+    "ea238004": {
+      "clubId": "lazio"
+    },
+    "ea254529": {
+      "clubId": "genoa"
+    },
+    "ea263230": {
+      "clubId": "genoa"
+    },
+    "ea82724": {
+      "clubId": "parma"
+    },
+    "ea270756": {
+      "clubId": "parma"
+    },
+    "ea219693": {
+      "clubId": "parma"
+    },
+    "ea271019": {
+      "clubId": "parma"
+    },
+    "ea81634": {
+      "clubId": "vfb-stuttgart"
+    },
+    "ea275028": {
+      "clubId": "sv-werder-bremen"
+    },
+    "ea271563": {
+      "clubId": "sv-werder-bremen"
+    },
+    "ea265390": {
+      "clubId": "sv-werder-bremen"
+    },
+    "ea251961": {
+      "clubId": "sc-paderborn-07"
+    },
+    "ea260290": {
+      "clubId": "sc-paderborn-07"
+    },
+    "ea278813": {
+      "clubId": "rb-leipzig"
+    },
+    "ea262745": {
+      "clubId": "rb-leipzig"
+    },
+    "ea232411": {
+      "clubId": "rb-leipzig"
+    },
+    "ea262135": {
+      "clubId": "hamburger-sv"
+    },
+    "ea275353": {
+      "clubId": "hamburger-sv"
+    },
+    "ea256958": {
+      "clubId": "hamburger-sv"
+    },
+    "ea226380": {
+      "clubId": "fc-schalke-04"
+    },
+    "ea266236": {
+      "clubId": "fc-augsburg"
+    },
+    "ea75148": {
+      "clubId": "fc-augsburg"
+    },
+    "ea271807": {
+      "clubId": "borussia-dortmund"
+    },
+    "ea243388": {
+      "clubId": "1-fc-koln"
+    },
+    "ea72159": {
+      "clubId": "1-fc-koln"
+    },
+    "ea232144": {
+      "clubId": "union-berlin"
+    },
+    "ea250766": {
+      "clubId": "union-berlin"
+    },
+    "ea241852": {
+      "clubId": "leverkusen"
+    },
+    "ea275208": {
+      "clubId": "leverkusen"
+    },
+    "ea262659": {
+      "clubId": "frankfurt"
+    },
+    "ea275238": {
+      "clubId": "toulouse-fc"
+    },
+    "ea70020": {
+      "clubId": "toulouse-fc"
+    },
+    "ea257920": {
+      "clubId": "toulouse-fc"
+    },
+    "ea246242": {
+      "clubId": "stade-rennais-fc"
+    },
+    "ea79624": {
+      "clubId": "stade-brestois-29"
+    },
+    "ea76244": {
+      "clubId": "stade-brestois-29"
+    },
+    "ea245388": {
+      "clubId": "rc-lens"
+    },
+    "ea264697": {
+      "clubId": "ogc-nice"
+    },
+    "ea260407": {
+      "clubId": "ogc-nice"
+    },
+    "ea255150": {
+      "clubId": "ogc-nice"
+    },
+    "ea257946": {
+      "clubId": "ogc-nice"
+    },
+    "ea225293": {
+      "clubId": "le-mans-fc"
+    },
+    "ea264263": {
+      "clubId": "fc-lorient"
+    },
+    "ea263110": {
+      "clubId": "fc-lorient"
+    },
+    "ea277593": {
+      "clubId": "fc-lorient"
+    },
+    "ea73296": {
+      "clubId": "fc-lorient"
+    },
+    "ea258930": {
+      "clubId": "aj-auxerre"
+    },
+    "ea248473": {
+      "clubId": "aj-auxerre"
+    },
+    "ea257111": {
+      "clubId": "estac-troyes"
+    },
+    "ea248784": {
+      "clubId": "estac-troyes"
+    },
+    "ea236535": {
+      "clubId": "havre-ac"
+    },
+    "ea261530": {
+      "clubId": "strasbourg"
+    },
+    "ea78367": {
+      "clubId": "strasbourg"
+    },
+    "ea277689": {
+      "clubId": "strasbourg"
+    },
+    "ea242914": {
+      "clubId": "ol"
+    },
+    "ea79432": {
+      "clubId": "sporting-cp"
+    },
+    "ea245152": {
+      "clubId": "fc-porto"
+    },
+    "ea83381": {
+      "clubId": "fc-porto"
+    },
+    "ea216320": {
+      "clubId": "fc-porto"
+    },
+    "ea276528": {
+      "clubId": "sl-benfica"
+    },
+    "ea262473": {
+      "clubId": "sl-benfica"
+    },
+    "ea257019": {
+      "clubId": "academico-de-viseu-fc"
+    },
+    "ea264512": {
+      "clubId": "estoril-praia"
+    },
+    "ea257397": {
+      "clubId": "estoril-praia"
+    },
+    "ea83491": {
+      "clubId": "santa-clara"
+    },
+    "ea70971": {
+      "clubId": "al-fateh"
+    },
+    "ea255879": {
+      "clubId": "gil-vicente"
+    },
+    "ea231866": {
+      "clubId": "moreirense-fc"
+    },
+    "ea80603": {
+      "clubId": "moreirense-fc"
+    },
+    "ea85704": {
+      "clubId": "fc-famalicao"
+    },
+    "ea248188": {
+      "clubId": "nacional"
+    },
+    "ea275714": {
+      "clubId": "casa-pia-ac"
+    },
+    "ea72634": {
+      "clubId": "casa-pia-ac"
+    },
+    "ea244377": {
+      "clubId": "vitoria-sc"
+    },
+    "ea271576": {
+      "clubId": "rio-ave-fc"
+    },
+    "ea74044": {
+      "clubId": "rio-ave-fc"
+    },
+    "ea261141": {
+      "clubId": "rio-ave-fc"
+    },
+    "ea265733": {
+      "clubId": "fc-alverca"
+    },
+    "ea265420": {
+      "clubId": "fc-alverca"
+    },
+    "ea72281": {
+      "clubId": "arouca"
+    },
+    "ea231391": {
+      "clubId": "sc-braga"
+    },
+    "ea277742": {
+      "clubId": "estrela-amadora"
+    },
+    "ea80182": {
+      "clubId": "estrela-amadora"
+    },
+    "ea215546": {
+      "clubId": "sparta-rotterdam"
+    },
+    "ea277465": {
+      "clubId": "sparta-rotterdam"
+    },
+    "ea70069": {
+      "clubId": "sparta-rotterdam"
+    },
+    "ea264221": {
+      "clubId": "sc-telstar"
+    },
+    "ea259163": {
+      "clubId": "sc-heerenveen"
+    },
+    "ea245212": {
+      "clubId": "sc-heerenveen"
+    },
+    "ea276252": {
+      "clubId": "sc-heerenveen"
+    },
+    "ea271147": {
+      "clubId": "sc-cambuur"
+    },
+    "ea262898": {
+      "clubId": "sc-cambuur"
+    },
+    "ea244601": {
+      "clubId": "pec-zwolle"
+    },
+    "ea258500": {
+      "clubId": "pec-zwolle"
+    },
+    "ea231448": {
+      "clubId": "feyenoord"
+    },
+    "ea77169": {
+      "clubId": "fc-utrecht"
+    },
+    "ea251288": {
+      "clubId": "fc-utrecht"
+    },
+    "ea173004": {
+      "clubId": "fc-twente"
+    },
+    "ea238167": {
+      "clubId": "fc-groningen"
+    },
+    "ea224158": {
+      "clubId": "ajax"
+    },
+    "ea226229": {
+      "clubId": "ajax"
+    },
+    "ea260779": {
+      "clubId": "ajax"
+    },
+    "ea261670": {
+      "clubId": "ado-den-haag"
+    },
+    "ea235983": {
+      "clubId": "ado-den-haag"
+    },
+    "ea81231": {
+      "clubId": "ado-den-haag"
+    },
+    "ea239368": {
+      "clubId": "n-e-c-nijmegen"
+    },
+    "ea235526": {
+      "clubId": "n-e-c-nijmegen"
+    },
+    "ea83629": {
+      "clubId": "n-e-c-nijmegen"
+    },
+    "ea77354": {
+      "clubId": "willem-ii"
+    },
+    "ea268106": {
+      "clubId": "willem-ii"
+    },
+    "ea258763": {
+      "clubId": "willem-ii"
+    },
+    "ea237895": {
+      "clubId": "willem-ii"
+    },
+    "ea203535": {
+      "clubId": "willem-ii"
+    },
+    "ea71634": {
+      "clubId": "excelsior"
+    },
+    "ea70725": {
+      "clubId": "psv"
+    },
+    "ea77079": {
+      "clubId": "psv"
+    },
+    "ea236498": {
+      "clubId": "psv"
+    },
+    "ea79823": {
+      "clubId": "psv"
+    },
+    "ea270536": {
+      "clubId": "az"
+    },
+    "ea74963": {
+      "clubId": "zulte-waregem"
+    },
+    "ea234683": {
+      "clubId": "standard-liege"
+    },
+    "ea265738": {
+      "clubId": "rsc-anderlecht"
+    },
+    "ea261647": {
+      "clubId": "rsc-anderlecht"
+    },
+    "ea259185": {
+      "clubId": "rsc-anderlecht"
+    },
+    "ea268751": {
+      "clubId": "rsc-anderlecht"
+    },
+    "ea75746": {
+      "clubId": "royal-antwerp-fc"
+    },
+    "ea79513": {
+      "clubId": "royal-antwerp-fc"
+    },
+    "ea70689": {
+      "clubId": "royal-antwerp-fc"
+    },
+    "ea269859": {
+      "clubId": "royal-antwerp-fc"
+    },
+    "ea81340": {
+      "clubId": "lommel-sk"
+    },
+    "ea278911": {
+      "clubId": "lommel-sk"
+    },
+    "ea86350": {
+      "clubId": "lommel-sk"
+    },
+    "ea73430": {
+      "clubId": "kvc-westerlo"
+    },
+    "ea258708": {
+      "clubId": "kvc-westerlo"
+    },
+    "ea85120": {
+      "clubId": "kv-mechelen"
+    },
+    "ea73083": {
+      "clubId": "kv-kortrijk"
+    },
+    "ea256874": {
+      "clubId": "kv-kortrijk"
+    },
+    "ea80122": {
+      "clubId": "kv-kortrijk"
+    },
+    "ea243294": {
+      "clubId": "krc-genk"
+    },
+    "ea272596": {
+      "clubId": "krc-genk"
+    },
+    "ea268067": {
+      "clubId": "krc-genk"
+    },
+    "ea257208": {
+      "clubId": "kaa-gent"
+    },
+    "ea255703": {
+      "clubId": "cercle-brugge"
+    },
+    "ea271661": {
+      "clubId": "cercle-brugge"
+    },
+    "ea78113": {
+      "clubId": "sp-charleroi"
+    },
+    "ea224163": {
+      "clubId": "waasland-beveren"
+    },
+    "ea274463": {
+      "clubId": "waasland-beveren"
+    },
+    "ea252487": {
+      "clubId": "waasland-beveren"
+    },
+    "ea83760": {
+      "clubId": "waasland-beveren"
+    },
+    "ea73767": {
+      "clubId": "blackburn-rovers"
+    },
+    "ea240925": {
+      "clubId": "birmingham-city"
+    },
+    "ea271743": {
+      "clubId": "middlesbrough"
+    },
+    "ea253970": {
+      "clubId": "middlesbrough"
+    },
+    "ea272346": {
+      "clubId": "middlesbrough"
+    },
+    "ea73503": {
+      "clubId": "lincoln-city"
+    },
+    "ea231005": {
+      "clubId": "lincoln-city"
+    },
+    "ea71973": {
+      "clubId": "lincoln-city"
+    },
+    "ea262930": {
+      "clubId": "lincoln-city"
+    },
+    "ea273693": {
+      "clubId": "derby-county"
+    },
+    "ea270905": {
+      "clubId": "derby-county"
+    },
+    "ea277309": {
+      "clubId": "derby-county"
+    },
+    "ea263914": {
+      "clubId": "derby-county"
+    },
+    "ea224763": {
+      "clubId": "cardiff-city"
+    },
+    "ea250913": {
+      "clubId": "bristol-city"
+    },
+    "ea74242": {
+      "clubId": "southampton"
+    },
+    "ea244068": {
+      "clubId": "southampton"
+    },
+    "ea205569": {
+      "clubId": "southampton"
+    },
+    "ea260479": {
+      "clubId": "stoke-city"
+    },
+    "ea73895": {
+      "clubId": "stoke-city"
+    },
+    "ea75236": {
+      "clubId": "stoke-city"
+    },
+    "ea278957": {
+      "clubId": "portsmouth"
+    },
+    "ea240373": {
+      "clubId": "portsmouth"
+    },
+    "ea264825": {
+      "clubId": "portsmouth"
+    },
+    "ea266467": {
+      "clubId": "swansea-city"
+    },
+    "ea78106": {
+      "clubId": "swansea-city"
+    },
+    "ea278986": {
+      "clubId": "swansea-city"
+    },
+    "ea77740": {
+      "clubId": "swansea-city"
+    },
+    "ea242380": {
+      "clubId": "swansea-city"
+    },
+    "ea273616": {
+      "clubId": "millwall"
+    },
+    "ea268583": {
+      "clubId": "millwall"
+    },
+    "ea278571": {
+      "clubId": "millwall"
+    },
+    "ea261495": {
+      "clubId": "watford"
+    },
+    "ea80380": {
+      "clubId": "watford"
+    },
+    "ea255742": {
+      "clubId": "burnley"
+    },
+    "ea243134": {
+      "clubId": "burnley"
+    },
+    "ea241585": {
+      "clubId": "burnley"
+    },
+    "ea271121": {
+      "clubId": "burnley"
+    },
+    "ea257084": {
+      "clubId": "burnley"
+    },
+    "ea241042": {
+      "clubId": "charlton-ath"
+    },
+    "ea80428": {
+      "clubId": "charlton-ath"
+    },
+    "ea277552": {
+      "clubId": "charlton-ath"
+    },
+    "ea272673": {
+      "clubId": "charlton-ath"
+    },
+    "ea271061": {
+      "clubId": "wrexham"
+    },
+    "ea230708": {
+      "clubId": "wrexham"
+    },
+    "ea253052": {
+      "clubId": "wrexham"
+    },
+    "ea238058": {
+      "clubId": "wrexham"
+    },
+    "ea256008": {
+      "clubId": "west-ham"
+    },
+    "ea271265": {
+      "clubId": "west-ham"
+    },
+    "ea268439": {
+      "clubId": "west-brom"
+    },
+    "ea266653": {
+      "clubId": "west-brom"
+    },
+    "ea82834": {
+      "clubId": "west-brom"
+    },
+    "ea228332": {
+      "clubId": "sheffield-utd"
+    },
+    "ea233795": {
+      "clubId": "sheffield-utd"
+    },
+    "ea224842": {
+      "clubId": "preston"
+    },
+    "ea270676": {
+      "clubId": "preston"
+    },
+    "ea256620": {
+      "clubId": "preston"
+    },
+    "ea260951": {
+      "clubId": "preston"
+    },
+    "ea245563": {
+      "clubId": "bolton"
+    },
+    "ea260432": {
+      "clubId": "bolton"
+    },
+    "ea255339": {
+      "clubId": "bolton"
+    },
+    "ea243585": {
+      "clubId": "bolton"
+    },
+    "ea240784": {
+      "clubId": "afc-wimbledon"
+    },
+    "ea83028": {
+      "clubId": "plymouth-argyle"
+    },
+    "ea233804": {
+      "clubId": "plymouth-argyle"
+    },
+    "ea80816": {
+      "clubId": "wigan-athletic"
+    },
+    "ea271191": {
+      "clubId": "wigan-athletic"
+    },
+    "ea74862": {
+      "clubId": "mansfield-town"
+    },
+    "ea200746": {
+      "clubId": "leicester-city"
+    },
+    "ea235728": {
+      "clubId": "leicester-city"
+    },
+    "ea244296": {
+      "clubId": "leicester-city"
+    },
+    "ea277922": {
+      "clubId": "leicester-city"
+    },
+    "ea277657": {
+      "clubId": "oxford-united"
+    },
+    "ea261025": {
+      "clubId": "leyton-orient"
+    },
+    "ea272862": {
+      "clubId": "burton-albion"
+    },
+    "ea277512": {
+      "clubId": "burton-albion"
+    },
+    "ea267941": {
+      "clubId": "notts-county"
+    },
+    "ea244985": {
+      "clubId": "notts-county"
+    },
+    "ea278557": {
+      "clubId": "luton-town"
+    },
+    "ea74892": {
+      "clubId": "stevenage"
+    },
+    "ea278098": {
+      "clubId": "stevenage"
+    },
+    "ea75767": {
+      "clubId": "stevenage"
+    },
+    "ea238191": {
+      "clubId": "stevenage"
+    },
+    "ea226507": {
+      "clubId": "blackpool"
+    },
+    "ea239513": {
+      "clubId": "blackpool"
+    },
+    "ea70192": {
+      "clubId": "bradford-city"
+    },
+    "ea78123": {
+      "clubId": "bradford-city"
+    },
+    "ea266095": {
+      "clubId": "barnsley"
+    },
+    "ea275517": {
+      "clubId": "barnsley"
+    },
+    "ea77643": {
+      "clubId": "barnsley"
+    },
+    "ea205255": {
+      "clubId": "reading"
+    },
+    "ea237213": {
+      "clubId": "reading"
+    },
+    "ea204412": {
+      "clubId": "bromley-fc"
+    },
+    "ea227764": {
+      "clubId": "bromley-fc"
+    },
+    "ea204219": {
+      "clubId": "bromley-fc"
+    },
+    "ea263376": {
+      "clubId": "sheffield-wed"
+    },
+    "ea237205": {
+      "clubId": "sheffield-wed"
+    },
+    "ea83205": {
+      "clubId": "sheffield-wed"
+    },
+    "ea238074": {
+      "clubId": "sheffield-wed"
+    },
+    "ea236487": {
+      "clubId": "sheffield-wed"
+    },
+    "ea73943": {
+      "clubId": "peterborough"
+    },
+    "ea262714": {
+      "clubId": "stockport"
+    },
+    "ea267849": {
+      "clubId": "doncaster"
+    },
+    "ea194018": {
+      "clubId": "doncaster"
+    },
+    "ea269156": {
+      "clubId": "cambridge-utd"
+    },
+    "ea271666": {
+      "clubId": "wycombe"
+    },
+    "ea278105": {
+      "clubId": "wycombe"
+    },
+    "ea275261": {
+      "clubId": "tranmere-rovers"
+    },
+    "ea199027": {
+      "clubId": "cheltenham-town"
+    },
+    "ea279856": {
+      "clubId": "fleetwood-town"
+    },
+    "ea274630": {
+      "clubId": "swindon-town"
+    },
+    "ea209315": {
+      "clubId": "swindon-town"
+    },
+    "ea260192": {
+      "clubId": "swindon-town"
+    },
+    "ea277343": {
+      "clubId": "salford-city"
+    },
+    "ea237943": {
+      "clubId": "salford-city"
+    },
+    "ea248328": {
+      "clubId": "salford-city"
+    },
+    "ea225922": {
+      "clubId": "grimsby-town"
+    },
+    "ea244871": {
+      "clubId": "chesterfield"
+    },
+    "ea72061": {
+      "clubId": "exeter-city"
+    },
+    "ea265658": {
+      "clubId": "gillingham"
+    },
+    "ea267744": {
+      "clubId": "gillingham"
+    },
+    "ea248692": {
+      "clubId": "newport-county"
+    },
+    "ea273598": {
+      "clubId": "newport-county"
+    },
+    "ea246296": {
+      "clubId": "newport-county"
+    },
+    "ea264445": {
+      "clubId": "york-city"
+    },
+    "ea261390": {
+      "clubId": "york-city"
+    },
+    "ea277412": {
+      "clubId": "port-vale"
+    },
+    "ea277532": {
+      "clubId": "port-vale"
+    },
+    "ea231580": {
+      "clubId": "walsall"
+    },
+    "ea232519": {
+      "clubId": "rochdale"
+    },
+    "ea74145": {
+      "clubId": "northampton"
+    },
+    "ea70162": {
+      "clubId": "shrewsbury"
+    },
+    "ea263387": {
+      "clubId": "colchester"
+    },
+    "ea82934": {
+      "clubId": "accrington"
+    },
+    "ea79114": {
+      "clubId": "accrington"
+    },
+    "ea252587": {
+      "clubId": "accrington"
+    },
+    "ea252435": {
+      "clubId": "rotherham-utd"
+    },
+    "ea251311": {
+      "clubId": "rotherham-utd"
+    },
+    "ea276956": {
+      "clubId": "ud-almeria"
+    },
+    "ea226157": {
+      "clubId": "ud-almeria"
+    },
+    "ea269420": {
+      "clubId": "ud-almeria"
+    },
+    "ea75068": {
+      "clubId": "rcd-mallorca"
+    },
+    "ea248820": {
+      "clubId": "girona-fc"
+    },
+    "ea240654": {
+      "clubId": "girona-fc"
+    },
+    "ea75632": {
+      "clubId": "fc-andorra"
+    },
+    "ea222598": {
+      "clubId": "cordoba-cf"
+    },
+    "ea271975": {
+      "clubId": "celta-fortuna"
+    },
+    "ea270860": {
+      "clubId": "celta-fortuna"
+    },
+    "ea256894": {
+      "clubId": "ce-sabadell-fc"
+    },
+    "ea271013": {
+      "clubId": "ce-sabadell-fc"
+    },
+    "ea73235": {
+      "clubId": "cd-tenerife"
+    },
+    "ea275986": {
+      "clubId": "cd-leganes"
+    },
+    "ea260692": {
+      "clubId": "cd-eldense"
+    },
+    "ea271669": {
+      "clubId": "cd-eldense"
+    },
+    "ea246169": {
+      "clubId": "cd-eldense"
+    },
+    "ea246184": {
+      "clubId": "cadiz-cf"
+    },
+    "ea257320": {
+      "clubId": "cadiz-cf"
+    },
+    "ea270812": {
+      "clubId": "cadiz-cf"
+    },
+    "ea70333": {
+      "clubId": "cadiz-cf"
+    },
+    "ea247328": {
+      "clubId": "burgos-cf"
+    },
+    "ea79552": {
+      "clubId": "ad-ceuta-fc"
+    },
+    "ea260814": {
+      "clubId": "ad-ceuta-fc"
+    },
+    "ea76756": {
+      "clubId": "r-valladolid-cf"
+    },
+    "ea74087": {
+      "clubId": "r-oviedo"
+    },
+    "ea71730": {
+      "clubId": "albacete-bp"
+    },
+    "ea278351": {
+      "clubId": "sudtirol"
+    },
+    "ea83661": {
+      "clubId": "sudtirol"
+    },
+    "ea198009": {
+      "clubId": "palermo"
+    },
+    "ea221331": {
+      "clubId": "palermo"
+    },
+    "ea268674": {
+      "clubId": "palermo"
+    },
+    "ea264372": {
+      "clubId": "padova"
+    },
+    "ea73423": {
+      "clubId": "padova"
+    },
+    "ea74931": {
+      "clubId": "cesena"
+    },
+    "ea234894": {
+      "clubId": "cesena"
+    },
+    "ea237612": {
+      "clubId": "sampdoria"
+    },
+    "ea270597": {
+      "clubId": "sampdoria"
+    },
+    "ea228514": {
+      "clubId": "sampdoria"
+    },
+    "ea224508": {
+      "clubId": "arezzo"
+    },
+    "ea240788": {
+      "clubId": "arezzo"
+    },
+    "ea242264": {
+      "clubId": "catanzaro"
+    },
+    "ea265762": {
+      "clubId": "avellino"
+    },
+    "ea268511": {
+      "clubId": "avellino"
+    },
+    "ea253019": {
+      "clubId": "ascoli"
+    },
+    "ea252859": {
+      "clubId": "vfl-osnabruck"
+    },
+    "ea273931": {
+      "clubId": "vfl-osnabruck"
+    },
+    "ea266118": {
+      "clubId": "vfl-osnabruck"
+    },
+    "ea238068": {
+      "clubId": "sv-darmstadt-98"
+    },
+    "ea223933": {
+      "clubId": "hertha-bsc"
+    },
+    "ea82862": {
+      "clubId": "hannover-96"
+    },
+    "ea263056": {
+      "clubId": "hannover-96"
+    },
+    "ea83078": {
+      "clubId": "fc-st-pauli"
+    },
+    "ea274999": {
+      "clubId": "dynamo-dresden"
+    },
+    "ea76111": {
+      "clubId": "dynamo-dresden"
+    },
+    "ea257959": {
+      "clubId": "arminia-bielefeld"
+    },
+    "ea238792": {
+      "clubId": "arminia-bielefeld"
+    },
+    "ea256127": {
+      "clubId": "1-fc-nurnberg"
+    },
+    "ea82814": {
+      "clubId": "1-fc-magdeburg"
+    },
+    "ea79390": {
+      "clubId": "kaiserslautern"
+    },
+    "ea69992": {
+      "clubId": "kaiserslautern"
+    },
+    "ea75654": {
+      "clubId": "heidenheim"
+    },
+    "ea219814": {
+      "clubId": "vfl-bochum-1848"
+    },
+    "ea260570": {
+      "clubId": "vfl-bochum-1848"
+    },
+    "ea260144": {
+      "clubId": "vfl-bochum-1848"
+    },
+    "ea74095": {
+      "clubId": "braunschweig"
+    },
+    "ea80145": {
+      "clubId": "furth"
+    },
+    "ea276052": {
+      "clubId": "furth"
+    },
+    "ea73995": {
+      "clubId": "furth"
+    },
+    "ea279220": {
+      "clubId": "wehen-wiesbaden"
+    },
+    "ea241689": {
+      "clubId": "wehen-wiesbaden"
+    },
+    "ea80096": {
+      "clubId": "vfb-stuttgart-ii"
+    },
+    "ea76968": {
+      "clubId": "tsv-havelse"
+    },
+    "ea73171": {
+      "clubId": "tsv-havelse"
+    },
+    "ea264223": {
+      "clubId": "sc-verl"
+    },
+    "ea257307": {
+      "clubId": "rot-weiss-essen"
+    },
+    "ea263077": {
+      "clubId": "fc-wurzburger-kickers"
+    },
+    "ea269951": {
+      "clubId": "fc-wurzburger-kickers"
+    },
+    "ea244034": {
+      "clubId": "fc-hansa-rostock"
+    },
+    "ea73098": {
+      "clubId": "aleman-aachen"
+    },
+    "ea79216": {
+      "clubId": "aleman-aachen"
+    },
+    "ea264168": {
+      "clubId": "aleman-aachen"
+    },
+    "ea73072": {
+      "clubId": "tsg-hoffenheim-ii"
+    },
+    "ea83558": {
+      "clubId": "tsg-hoffenheim-ii"
+    },
+    "ea81633": {
+      "clubId": "tsg-hoffenheim-ii"
+    },
+    "ea86691": {
+      "clubId": "dusseldorf"
+    },
+    "ea229925": {
+      "clubId": "dusseldorf"
+    },
+    "ea73004": {
+      "clubId": "dusseldorf"
+    },
+    "ea279203": {
+      "clubId": "sv-waldhof"
+    },
+    "ea79623": {
+      "clubId": "us-boulogne"
+    },
+    "ea74134": {
+      "clubId": "rodez-af"
+    },
+    "ea254556": {
+      "clubId": "rodez-af"
+    },
+    "ea278789": {
+      "clubId": "red-star-fc"
+    },
+    "ea85291": {
+      "clubId": "red-star-fc"
+    },
+    "ea253074": {
+      "clubId": "red-star-fc"
+    },
+    "ea70479": {
+      "clubId": "red-star-fc"
+    },
+    "ea263987": {
+      "clubId": "pau-fc"
+    },
+    "ea74502": {
+      "clubId": "grenoble-foot-38"
+    },
+    "ea252416": {
+      "clubId": "fc-sochaux-montbeliard"
+    },
+    "ea234799": {
+      "clubId": "fc-sochaux-montbeliard"
+    },
+    "ea257406": {
+      "clubId": "fc-nantes"
+    },
+    "ea72137": {
+      "clubId": "fc-nantes"
+    },
+    "ea229974": {
+      "clubId": "fc-nantes"
+    },
+    "ea266501": {
+      "clubId": "fc-nantes"
+    },
+    "ea276544": {
+      "clubId": "fc-nantes"
+    },
+    "ea263922": {
+      "clubId": "fc-annecy"
+    },
+    "ea272599": {
+      "clubId": "en-avant-guingamp"
+    },
+    "ea78661": {
+      "clubId": "en-avant-guingamp"
+    },
+    "ea254501": {
+      "clubId": "as-nancy-lorraine"
+    },
+    "ea258910": {
+      "clubId": "clermont-foot-63"
+    },
+    "ea239894": {
+      "clubId": "clermont-foot-63"
+    },
+    "ea258196": {
+      "clubId": "montpellier"
+    },
+    "ea72374": {
+      "clubId": "montpellier"
+    },
+    "ea75252": {
+      "clubId": "montpellier"
+    },
+    "ea264877": {
+      "clubId": "wsg-tirol"
+    },
+    "ea265185": {
+      "clubId": "wsg-tirol"
+    },
+    "ea242815": {
+      "clubId": "wolfsberger-ac"
+    },
+    "ea77104": {
+      "clubId": "tsv-hartberg"
+    },
+    "ea272497": {
+      "clubId": "sk-sturm-graz"
+    },
+    "ea277178": {
+      "clubId": "sk-sturm-graz"
+    },
+    "ea78314": {
+      "clubId": "sk-sturm-graz"
+    },
+    "ea239901": {
+      "clubId": "lask"
+    },
+    "ea269962": {
+      "clubId": "lask"
+    },
+    "ea276895": {
+      "clubId": "lask"
+    },
+    "ea190592": {
+      "clubId": "grazer-ak"
+    },
+    "ea87551": {
+      "clubId": "sc-austria"
+    },
+    "ea245741": {
+      "clubId": "rb-salzburg"
+    },
+    "ea236466": {
+      "clubId": "fc-basel-1893"
+    },
+    "ea70948": {
+      "clubId": "viborg-ff"
+    },
+    "ea263421": {
+      "clubId": "viborg-ff"
+    },
+    "ea69986": {
+      "clubId": "viborg-ff"
+    },
+    "ea256716": {
+      "clubId": "silkeborg-if"
+    },
+    "ea70114": {
+      "clubId": "randers-fc"
+    },
+    "ea269120": {
+      "clubId": "randers-fc"
+    },
+    "ea79956": {
+      "clubId": "randers-fc"
+    },
+    "ea279130": {
+      "clubId": "randers-fc"
+    },
+    "ea235658": {
+      "clubId": "fc-nordsjaelland"
+    },
+    "ea272853": {
+      "clubId": "fc-midtjylland"
+    },
+    "ea244108": {
+      "clubId": "fc-midtjylland"
+    },
+    "ea254083": {
+      "clubId": "brondby-if"
+    },
+    "ea256741": {
+      "clubId": "ac-horsens"
+    },
+    "ea78714": {
+      "clubId": "sonderjyske"
+    },
+    "ea73956": {
+      "clubId": "odense-bk"
+    },
+    "ea268920": {
+      "clubId": "odense-bk"
+    },
+    "ea263312": {
+      "clubId": "lyngby-bk"
+    },
+    "ea269398": {
+      "clubId": "lyngby-bk"
+    },
+    "ea266125": {
+      "clubId": "lyngby-bk"
+    },
+    "ea279841": {
+      "clubId": "f-c-kobenhavn"
+    },
+    "ea79007": {
+      "clubId": "wisla-plock"
+    },
+    "ea252526": {
+      "clubId": "widzew-lodz"
+    },
+    "ea270686": {
+      "clubId": "widzew-lodz"
+    },
+    "ea81251": {
+      "clubId": "widzew-lodz"
+    },
+    "ea269973": {
+      "clubId": "slask-wroclaw"
+    },
+    "ea278014": {
+      "clubId": "pogon-szczecin"
+    },
+    "ea243972": {
+      "clubId": "pogon-szczecin"
+    },
+    "ea228681": {
+      "clubId": "piast-gliwice"
+    },
+    "ea263208": {
+      "clubId": "korona-kielce"
+    },
+    "ea258208": {
+      "clubId": "korona-kielce"
+    },
+    "ea253464": {
+      "clubId": "gornik-zabrze"
+    },
+    "ea261035": {
+      "clubId": "gornik-zabrze"
+    },
+    "ea258239": {
+      "clubId": "ks-wieczysta-krakow"
+    },
+    "ea262732": {
+      "clubId": "cracovia"
+    },
+    "ea242062": {
+      "clubId": "jagiellonia"
+    },
+    "ea258771": {
+      "clubId": "jagiellonia"
+    },
+    "ea71553": {
+      "clubId": "rakow"
+    },
+    "ea214877": {
+      "clubId": "viking-fk"
+    },
+    "ea239125": {
+      "clubId": "viking-fk"
+    },
+    "ea268402": {
+      "clubId": "valerenga-fotball"
+    },
+    "ea253152": {
+      "clubId": "tromso-il"
+    },
+    "ea246291": {
+      "clubId": "sk-brann"
+    },
+    "ea261652": {
+      "clubId": "sk-brann"
+    },
+    "ea259478": {
+      "clubId": "rosenborg-bk"
+    },
+    "ea279058": {
+      "clubId": "molde-fk"
+    },
+    "ea83510": {
+      "clubId": "molde-fk"
+    },
+    "ea272968": {
+      "clubId": "lillestrom-sk"
+    },
+    "ea268740": {
+      "clubId": "lillestrom-sk"
+    },
+    "ea276356": {
+      "clubId": "kristiansund-bk"
+    },
+    "ea262576": {
+      "clubId": "ik-start"
+    },
+    "ea263877": {
+      "clubId": "ik-start"
+    },
+    "ea79165": {
+      "clubId": "fredrikstad-fk"
+    },
+    "ea251884": {
+      "clubId": "fredrikstad-fk"
+    },
+    "ea77270": {
+      "clubId": "fredrikstad-fk"
+    },
+    "ea261456": {
+      "clubId": "aalesunds-fk"
+    },
+    "ea84670": {
+      "clubId": "aalesunds-fk"
+    },
+    "ea77749": {
+      "clubId": "kfum-kameratene"
+    },
+    "ea81276": {
+      "clubId": "kfum-kameratene"
+    },
+    "ea216730": {
+      "clubId": "malmo-ff"
+    },
+    "ea256427": {
+      "clubId": "malmo-ff"
+    },
+    "ea247042": {
+      "clubId": "kalmar-ff"
+    },
+    "ea266676": {
+      "clubId": "kalmar-ff"
+    },
+    "ea267783": {
+      "clubId": "ifk-goteborg"
+    },
+    "ea271090": {
+      "clubId": "ifk-goteborg"
+    },
+    "ea260193": {
+      "clubId": "degerfors-if"
+    },
+    "ea73298": {
+      "clubId": "bk-hacken"
+    },
+    "ea236662": {
+      "clubId": "brommapojkarna"
+    },
+    "ea85094": {
+      "clubId": "djurgardens-if"
+    },
+    "ea269047": {
+      "clubId": "ik-sirius"
+    },
+    "ea278976": {
+      "clubId": "vasteras-sk"
+    },
+    "ea237930": {
+      "clubId": "aik"
+    },
+    "ea78343": {
+      "clubId": "uta-arad"
+    },
+    "ea275739": {
+      "clubId": "uta-arad"
+    },
+    "ea73406": {
+      "clubId": "fcsb"
+    },
+    "ea245770": {
+      "clubId": "fcsb"
+    },
+    "ea262480": {
+      "clubId": "fcsb"
+    },
+    "ea270032": {
+      "clubId": "cfr-1907-cluj"
+    },
+    "ea262465": {
+      "clubId": "cfr-1907-cluj"
+    },
+    "ea248104": {
+      "clubId": "cfr-1907-cluj"
+    },
+    "ea80227": {
+      "clubId": "shamrock-rovers"
+    },
+    "ea241052": {
+      "clubId": "shamrock-rovers"
+    },
+    "ea212106": {
+      "clubId": "sligo-rovers"
+    },
+    "ea246987": {
+      "clubId": "shelbourne"
+    },
+    "ea221534": {
+      "clubId": "waterford"
+    },
+    "ea83128": {
+      "clubId": "waterford"
+    },
+    "ea251283": {
+      "clubId": "dundalk"
+    },
+    "ea259300": {
+      "clubId": "dundalk"
+    },
+    "ea71384": {
+      "clubId": "dundalk"
+    },
+    "ea208697": {
+      "clubId": "dundalk"
+    },
+    "ea271618": {
+      "clubId": "bohemians"
+    },
+    "ea279520": {
+      "clubId": "bohemians"
+    },
+    "ea266209": {
+      "clubId": "bohemians"
+    },
+    "ea228582": {
+      "clubId": "bohemians"
+    },
+    "ea240473": {
+      "clubId": "bohemians"
+    },
+    "ea263153": {
+      "clubId": "chicago-fire-fc"
+    },
+    "ea228518": {
+      "clubId": "chicago-fire-fc"
+    },
+    "ea70195": {
+      "clubId": "chicago-fire-fc"
+    },
+    "ea267872": {
+      "clubId": "chicago-fire-fc"
+    },
+    "ea245138": {
+      "clubId": "atlanta-united"
+    },
+    "ea238277": {
+      "clubId": "new-england"
+    },
+    "ea79687": {
+      "clubId": "new-england"
+    },
+    "ea247582": {
+      "clubId": "toluca-fc"
+    },
+    "ea272953": {
+      "clubId": "toluca-fc"
+    },
+    "ea264863": {
+      "clubId": "club-puebla"
+    },
+    "ea274209": {
+      "clubId": "club-america"
+    },
+    "ea237658": {
+      "clubId": "club-america"
+    },
+    "ea252072": {
+      "clubId": "club-america"
+    },
+    "ea230829": {
+      "clubId": "cf-cruz-azul"
+    },
+    "ea83499": {
+      "clubId": "fc-jurez"
+    },
+    "ea85879": {
+      "clubId": "club-pachuca"
+    },
+    "ea85812": {
+      "clubId": "atlas-fc"
+    },
+    "ea259789": {
+      "clubId": "atlas-fc"
+    },
+    "ea259755": {
+      "clubId": "club-tigres"
+    },
+    "ea85803": {
+      "clubId": "club-tigres"
+    },
+    "ea221293": {
+      "clubId": "club-tigres"
+    },
+    "ea225529": {
+      "clubId": "pumas"
+    },
+    "ea246289": {
+      "clubId": "pumas"
+    },
+    "ea270454": {
+      "clubId": "atletico-tucuman"
+    },
+    "ea207471": {
+      "clubId": "argentinos-jrs"
+    },
+    "ea241568": {
+      "clubId": "argentinos-jrs"
+    },
+    "ea260140": {
+      "clubId": "velez-sarsfield"
+    },
+    "ea258574": {
+      "clubId": "independiente"
+    },
+    "ea235980": {
+      "clubId": "independiente"
+    },
+    "ea263756": {
+      "clubId": "independiente"
+    },
+    "ea226797": {
+      "clubId": "independiente"
+    },
+    "ea256287": {
+      "clubId": "san-lorenzo"
+    },
+    "ea201862": {
+      "clubId": "estudiantes"
+    },
+    "ea231360": {
+      "clubId": "estudiantes"
+    },
+    "ea261160": {
+      "clubId": "platense"
+    },
+    "ea273711": {
+      "clubId": "newell-s"
+    },
+    "ea221952": {
+      "clubId": "huracan"
+    },
+    "ea255373": {
+      "clubId": "huracan"
+    },
+    "ea84397": {
+      "clubId": "defensa"
+    },
+    "ea264147": {
+      "clubId": "union"
+    },
+    "ea76883": {
+      "clubId": "union"
+    },
+    "ea273028": {
+      "clubId": "union"
+    },
+    "ea279845": {
+      "clubId": "union"
+    },
+    "ea228961": {
+      "clubId": "union"
+    },
+    "ea279172": {
+      "clubId": "lanus"
+    },
+    "ea255333": {
+      "clubId": "racing-club"
+    },
+    "ea247368": {
+      "clubId": "racing-club"
+    },
+    "ea241084": {
+      "clubId": "ind-rivadavia"
+    },
+    "ea277975": {
+      "clubId": "al-taawoun"
+    },
+    "ea242114": {
+      "clubId": "al-taawoun"
+    },
+    "ea220820": {
+      "clubId": "al-shabab"
+    },
+    "ea83066": {
+      "clubId": "al-shabab"
+    },
+    "ea80091": {
+      "clubId": "al-riyadh"
+    },
+    "ea278279": {
+      "clubId": "al-riyadh"
+    },
+    "ea79494": {
+      "clubId": "al-qadsiah"
+    },
+    "ea83226": {
+      "clubId": "al-qadsiah"
+    },
+    "ea83137": {
+      "clubId": "al-qadsiah"
+    },
+    "ea70952": {
+      "clubId": "al-khaleej"
+    },
+    "ea242245": {
+      "clubId": "al-khaleej"
+    },
+    "ea209402": {
+      "clubId": "al-hazem"
+    },
+    "ea221909": {
+      "clubId": "al-hazem"
+    },
+    "ea278169": {
+      "clubId": "al-fayha"
+    },
+    "ea226536": {
+      "clubId": "al-fayha"
+    },
+    "ea244274": {
+      "clubId": "al-fateh"
+    },
+    "ea242863": {
+      "clubId": "al-fateh"
+    },
+    "ea74703": {
+      "clubId": "al-faisaly"
+    },
+    "ea277193": {
+      "clubId": "al-ettifaq"
+    },
+    "ea224389": {
+      "clubId": "al-ettifaq"
+    },
+    "ea229800": {
+      "clubId": "al-ettifaq"
+    },
+    "ea278227": {
+      "clubId": "al-ettifaq"
+    },
+    "ea83303": {
+      "clubId": "al-ettifaq"
+    },
+    "ea219732": {
+      "clubId": "abha-club"
+    },
+    "ea75707": {
+      "clubId": "abha-club"
+    },
+    "ea271637": {
+      "clubId": "al-diriyah"
+    },
+    "ea80690": {
+      "clubId": "al-diriyah"
+    },
+    "ea251566": {
+      "clubId": "al-hilal"
+    },
+    "ea221697": {
+      "clubId": "al-hilal"
+    },
+    "ea262881": {
+      "clubId": "al-ittihad"
+    },
+    "ea79828": {
+      "clubId": "al-ahli"
+    },
+    "ea211395": {
+      "clubId": "al-ahli"
+    },
+    "ea267433": {
+      "clubId": "ulsan-hd-fc"
+    },
+    "ea275017": {
+      "clubId": "incheon-united"
+    },
+    "ea261078": {
+      "clubId": "gimcheon-sangmu"
+    },
+    "ea76851": {
+      "clubId": "gimcheon-sangmu"
+    },
+    "ea228487": {
+      "clubId": "gangwon-fc"
+    },
+    "ea247041": {
+      "clubId": "fc-seoul"
+    },
+    "ea276600": {
+      "clubId": "jeonbuk-hyundai"
+    },
+    "ea261105": {
+      "clubId": "jeonbuk-hyundai"
+    },
+    "ea248487": {
+      "clubId": "jeonbuk-hyundai"
+    },
+    "ea234112": {
+      "clubId": "jeonbuk-hyundai"
+    },
+    "ea70419": {
+      "clubId": "jeonbuk-hyundai"
+    },
+    "ea252810": {
+      "clubId": "daejeon-hana"
+    },
+    "ea261055": {
+      "clubId": "daejeon-hana"
+    },
+    "ea273633": {
+      "clubId": "daejeon-hana"
+    },
+    "ea242182": {
+      "clubId": "daejeon-hana"
+    },
+    "ea242874": {
+      "clubId": "wuhan-three-towns"
+    },
+    "ea253518": {
+      "clubId": "shanghai-port-fc"
+    },
+    "ea250989": {
+      "clubId": "dalian-yingbo"
+    },
+    "ea77940": {
+      "clubId": "beijing-fc"
+    },
+    "ea202808": {
+      "clubId": "chengdu-fc"
+    },
+    "ea265422": {
+      "clubId": "sydney-fc"
+    },
+    "ea241245": {
+      "clubId": "macarthur-fc"
+    },
+    "ea271988": {
+      "clubId": "macarthur-fc"
+    },
+    "ea73102": {
+      "clubId": "auckland-fc"
+    },
+    "ea255411": {
+      "clubId": "well-phoenix"
+    },
+    "ea265457": {
+      "clubId": "odisha-fc"
+    },
+    "ea265460": {
+      "clubId": "odisha-fc"
+    },
+    "ea273878": {
+      "clubId": "odisha-fc"
+    },
+    "ea200727": {
+      "clubId": "mumbai-city-fc"
+    },
+    "ea248319": {
+      "clubId": "mumbai-city-fc"
+    },
+    "ea215645": {
+      "clubId": "mumbai-city-fc"
+    },
+    "ea223760": {
+      "clubId": "kerala-blasters"
+    },
+    "ea73494": {
+      "clubId": "inter-kashi"
+    },
+    "ea248300": {
+      "clubId": "inter-kashi"
+    },
+    "ea248251": {
+      "clubId": "inter-kashi"
+    },
+    "ea228303": {
+      "clubId": "fc-goa"
+    }
+  },
   "clubs": {},
   "managers": {},
   "removePlayers": [],

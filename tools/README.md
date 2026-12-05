@@ -33,3 +33,9 @@ Elle düzeltmeler: `tools/data/overrides.json`
 ```
 
 Lig listesi, havuz kulüpleri, mevki ağırlıkları ve ölçek ayarları `tools/ffm/config.py` içindedir.
+
+## Kadro güncellemesi (Aralık 2026)
+
+`python3 tools/squad_updates.py --apply` Wikipedia'daki güncel kulüp kadrolarını okur, mevcut oyuncuları
+(benzersiz isim + uyruk eşleşmesiyle) yeni kulüplerine taşır ve `tools/data/overrides.json` içine yazar.
+Yeni oyuncu eklemez. Ardından `python3 tools/build_world.py` ile `world.json` yeniden üretilir.
