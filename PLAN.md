@@ -122,11 +122,10 @@ Etkiler küçük ve birikimlidir: tek sezonda fark yaratmaz, birkaç sezonluk ya
 7. **Genişleme**: daha fazla lig, simüle ligleri oynanabilir yapmak
 
 ## Yapılacaklar
-- **Taktik tahtası**: kadro sekmesinde saha üzerinde diziliş; oyuncu değişikliği ve yer değiştirme sürükle-bırak ile. Aynı tahta maç sırasında da açılır (oyuncu değişikliği, diziliş ve taktik değişimi sürükle-bırak ile).
 - **Kadro kuralları**: lig bazında yabancı oyuncu sınırı (kadroda ve sahada), yaş kuralları (ör. kadroda yerli genç / U21 zorunluluğu), kural ihlalinde kadro/maç uyarısı ve AI kulüplerin de kurala uyması.
 - **Kural lobiciliği**: menajer federasyona kural değişikliği önerisi sunabilir (ör. yabancı sınırını artır/azalt); itibar, başarı ve diğer kulüplerin desteğine göre sezon sonunda oylanır, kabul edilirse sonraki sezondan geçerli olur.
 - Türkiye Kupası.
 - Sezon başında ilk haftaların tek tuşla geçmesi yerine "haftayı ilerlet" düğmesi.
-- APK'nın sabit anahtarla imzalanması (güncellemede eski sürümün üstüne kurulabilsin).
+- APK sabit anahtar imzası: kod hazır, GitHub'a `KEYSTORE_B64` ve `KEYSTORE_PASSWORD` secret'ları eklenince devreye girer.
 - Büyük kulüplerin aşırı zenginleşmesini dengeleme.
 - İstatistik ekranlarının genişletilmesi.
