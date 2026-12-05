@@ -340,17 +340,15 @@ class _NodeFace extends StatelessWidget {
         const SizedBox(height: 3),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
-          child: SizedBox(
+          child: Container(
             width: 38,
             height: 6,
-            child: Stack(
-              children: [
-                const Positioned.fill(child: ColoredBox(color: Color(0xCCFFFFFF))),
-                FractionallySizedBox(
-                  widthFactor: (condition / 100).clamp(0.05, 1.0),
-                  child: ColoredBox(color: conditionColor(condition)),
-                ),
-              ],
+            alignment: Alignment.centerLeft,
+            color: const Color(0xCCFFFFFF),
+            child: Container(
+              width: 38 * (condition / 100).clamp(0.08, 1.0),
+              height: 6,
+              color: conditionColor(condition),
             ),
           ),
         ),
