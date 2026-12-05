@@ -67,6 +67,7 @@ class TransferMarket {
   final Map<Player, int> listed = {};
   final Map<Player, int> agreedFees = {};
   final Map<String, double> _strengthCache = {};
+  double budgetFactor = 1.0;
 
   Club get userClub => world.clubs[userClubId]!;
 
@@ -155,7 +156,7 @@ class TransferMarket {
 
   void setWageBudget() {
     final league = world.leagues[userClub.leagueId]!;
-    wageBudget = FinanceRules.wageCeiling(league, userClub, weeklyWages);
+    wageBudget = (FinanceRules.wageCeiling(league, userClub, weeklyWages) * budgetFactor).round();
   }
 
   int wageCeiling() => wageBudget;

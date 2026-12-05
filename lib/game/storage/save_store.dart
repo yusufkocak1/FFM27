@@ -117,6 +117,18 @@ class SaveStore {
     return Career.restore(json);
   }
 
+  static const _bonusFlag = 'bonus.flag';
+
+  Future<bool> readBonus() async {
+    try {
+      return await _backend.read(_bonusFlag) != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> writeBonus() => _backend.write(_bonusFlag, Uint8List.fromList([1]));
+
   Future<void> delete(SaveSlot slot) async {
     await _backend.delete(_data(slot));
     await _backend.delete(_meta(slot));

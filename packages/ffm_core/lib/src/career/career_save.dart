@@ -54,6 +54,7 @@ Map<String, dynamic> _careerToJson(Career c) {
   final json = <String, dynamic>{
     'version': saveFormatVersion,
     'userClubId': c.userClubId,
+    if (c.budgetBonus) 'budgetBonus': true,
     'phase': c.phase.name,
     'seasonNumber': c.seasonNumber,
     'boardConfidence': c.boardConfidence,
@@ -164,7 +165,12 @@ Career _restoreCareer(Map<String, dynamic> json, Random random) {
   final world = World.fromJson(json['world'] as Map<String, dynamic>);
   final refs = PlayerRefs(world)..loadGhosts(json['ghosts'] as Map<String, dynamic>? ?? const {});
   final codec = SaveCodec(refs);
-  final c = Career._restored(world: world, userClubId: json['userClubId'] as String, random: random);
+  final c = Career._restored(
+    world: world,
+    userClubId: json['userClubId'] as String,
+    random: random,
+    budgetBonus: json['budgetBonus'] as bool? ?? false,
+  );
 
   final financesJson = json['finances'] as Map<String, dynamic>;
   c.finances = Finances(balance: financesJson['balance'] as int);
@@ -189,6 +195,7 @@ Career _restoreCareer(Map<String, dynamic> json, Random random) {
   }
   final marketJson = json['market'] as Map<String, dynamic>;
   c.market = TransferMarket(world: world, random: random, userClubId: c.userClubId, finances: c.finances)
+    ..budgetFactor = c.budgetBonus ? Career.bonusFactor : 1.0
     ..wageBudget = marketJson['wageBudget'] as int;
   for (final r in marketJson['history'] as List) {
     final record = r as List;

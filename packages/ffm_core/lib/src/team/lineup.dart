@@ -108,7 +108,10 @@ class LineupCache {
   Lineup lineupFor(String clubId, List<Player> squad, bool Function(Player) available) {
     final entry = _entries[clubId];
     bool usable(Player p) => p.clubId == clubId && available(p);
-    if (entry != null && entry.$2 < reuse && entry.$1.players.every((p) => usable(p) && p.condition >= 70) && entry.$1.bench.every(usable)) {
+    if (entry != null &&
+        entry.$2 < reuse &&
+        entry.$1.players.every((p) => usable(p) && p.condition >= 70) &&
+        entry.$1.bench.every(usable)) {
       _entries[clubId] = (entry.$1, entry.$2 + 1);
       return entry.$1;
     }

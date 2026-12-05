@@ -22,6 +22,39 @@ class StartScreen extends StatefulWidget {
 class _StartScreenState extends State<StartScreen> {
   String leagueId = 'tr1';
   final Map<String, List<(Club, double)>> _clubs = {};
+  int _secretTaps = 0;
+  DateTime _lastSecretTap = DateTime.fromMillisecondsSinceEpoch(0);
+
+  Future<void> _secretTap() async {
+    final now = DateTime.now();
+    _secretTaps = now.difference(_lastSecretTap) > const Duration(seconds: 2) ? 1 : _secretTaps + 1;
+    _lastSecretTap = now;
+    if (_secretTaps < 5) return;
+    _secretTaps = 0;
+    final controller = GameScope.read(context);
+    final input = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Kod'),
+        content: TextField(
+          controller: input,
+          autofocus: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          onSubmitted: (value) => Navigator.pop(context, value),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(context, input.text), child: const Text('Tamam')),
+        ],
+      ),
+    );
+    if (code == null || !mounted) return;
+    final ok = await controller.unlockBonus(code);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Kod kabul edildi' : 'Geçersiz kod')));
+  }
 
   List<(Club, double)> clubsOf(World world, String id) => _clubs.putIfAbsent(id, () {
     final list = [for (final club in world.clubsOf(id)) (club, clubStrength(world, club.id))]
@@ -55,7 +88,7 @@ class _StartScreenState extends State<StartScreen> {
             if (controller.saves.isNotEmpty) ...[const SizedBox(height: 18), _ContinueCard(saves: controller.saves)],
             if (favourite != null) ...[
               const SizedBox(height: 18),
-              _FavouriteCard(club: favourite, onStart: () => _confirm(context, favourite)),
+              _FavouriteCard(club: favourite, onStart: () => _confirm(context, favourite), onSecretTap: _secretTap),
             ],
             const SizedBox(height: 18),
             SingleChildScrollView(
@@ -129,10 +162,11 @@ class _StartScreenState extends State<StartScreen> {
 }
 
 class _FavouriteCard extends StatelessWidget {
-  const _FavouriteCard({required this.club, required this.onStart});
+  const _FavouriteCard({required this.club, required this.onStart, required this.onSecretTap});
 
   final Club club;
   final VoidCallback onStart;
+  final VoidCallback onSecretTap;
 
   static const navy = Color(0xFF13235B);
   static const gold = Color(0xFFFFE14D);
@@ -161,7 +195,10 @@ class _FavouriteCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Pill('Favori takımın', icon: Icons.favorite),
+                GestureDetector(
+                  onTap: onSecretTap,
+                  child: const Pill('Favori takımın', icon: Icons.favorite),
+                ),
                 const SizedBox(height: 10),
                 Text(club.name, style: theme.textTheme.headlineSmall),
                 if (club.stadium != null)

@@ -119,10 +119,12 @@ class SeasonSummary {
 }
 
 class Career {
-  Career({required this.world, required String userClubId, required this.random}) : _userClubId = userClubId {
+  Career({required this.world, required String userClubId, required this.random, this.budgetBonus = false})
+      : _userClubId = userClubId {
     finances = Finances(balance: _initialBalance(userClubId));
     development = ClubDevelopment(club: club, finances: finances);
-    market = TransferMarket(world: world, random: random, userClubId: userClubId, finances: finances);
+    market = TransferMarket(world: world, random: random, userClubId: userClubId, finances: finances)
+      ..budgetFactor = _budgetFactor;
     injuries.durationFactor = (player) {
       final club = world.clubs[player.clubId];
       return club == null ? 1.0 : DevelopmentRules.injuryDurationFactor(club);
@@ -131,7 +133,8 @@ class Career {
     _startSeason(rankings: DomesticRankings.estimate(world, random), holders: const {});
   }
 
-  Career._restored({required this.world, required String userClubId, required this.random}) : _userClubId = userClubId;
+  Career._restored({required this.world, required String userClubId, required this.random, this.budgetBonus = false})
+      : _userClubId = userClubId;
 
   factory Career.restore(Map<String, dynamic> json, {Random? random}) => _restoreCareer(json, random ?? Random());
 
@@ -141,7 +144,10 @@ class Career {
   static const lastLeagueWeek = 46;
   static const lastWeek = EuropeanSeason.lastWeek;
 
+  static const bonusFactor = 1.25;
+
   final World world;
+  bool budgetBonus;
   String _userClubId;
   final Random random;
   final Injuries injuries = Injuries();
@@ -176,6 +182,8 @@ class Career {
   List<MatchResult> _europeLog = [];
   int _europeCursor = 0;
 
+  double get _budgetFactor => budgetBonus ? bonusFactor : 1.0;
+
   String get userClubId => _userClubId;
 
   Club get club => world.clubs[userClubId]!;
@@ -189,7 +197,9 @@ class Career {
   DateTime get date => world.seasonStart.add(Duration(days: 7 * (week - 1)));
 
   int _initialBalance(String clubId) =>
-      FinanceRules.initialBalance(world.clubs[clubId]!, world.squad(clubId).fold(0, (sum, p) => sum + p.value));
+      (FinanceRules.initialBalance(world.clubs[clubId]!, world.squad(clubId).fold(0, (sum, p) => sum + p.value)) *
+              _budgetFactor)
+          .round();
 
   void _startSeason({required Map<String, List<String>> rankings, required Map<CompetitionType, String?> holders}) {
     leagues.clear();
@@ -385,7 +395,9 @@ class Career {
     _userClubId = clubId;
     finances = Finances(balance: _initialBalance(clubId));
     development = ClubDevelopment(club: club, finances: finances);
-    market = TransferMarket(world: world, random: random, userClubId: clubId, finances: finances)..setWageBudget();
+    market = TransferMarket(world: world, random: random, userClubId: clubId, finances: finances)
+      ..budgetFactor = _budgetFactor
+      ..setWageBudget();
     boardConfidence = Board.initialConfidence;
     phase = CareerPhase.seasonOver;
     _addNews('${club.name} ile anlaştın.');

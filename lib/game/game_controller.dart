@@ -28,6 +28,9 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
   String? error;
   MatchMode matchMode = MatchMode.watch;
   ThemeMode themeMode = ThemeMode.light;
+  bool bonusActive = false;
+
+  static const _bonusCode = 'senol25';
 
   bool get loaded => world != null;
 
@@ -38,8 +41,19 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
     } catch (e) {
       error = '$e';
     }
+    bonusActive = await store.readBonus();
     await refreshSaves();
     notifyListeners();
+  }
+
+  Future<bool> unlockBonus(String code) async {
+    if (code.trim() != _bonusCode) return false;
+    if (!bonusActive) {
+      bonusActive = true;
+      await store.writeBonus();
+      notifyListeners();
+    }
+    return true;
   }
 
   Future<void> refreshSaves() async {
@@ -102,7 +116,7 @@ class GameController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> startCareer(String clubId) async {
     await _run(() async {
       final fresh = await compute(_parseWorld, _worldJson!);
-      career = Career(world: fresh, userClubId: clubId, random: Random());
+      career = Career(world: fresh, userClubId: clubId, random: Random(), budgetBonus: bonusActive);
       next = career!.nextUserMatch();
       await _autosave();
     });
