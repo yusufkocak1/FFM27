@@ -32,9 +32,9 @@ android {
     signingConfigs {
         create("fixed") {
             storeFile = rootProject.file("keystore/ffm27.jks")
-            storePassword = "ffm27keys"
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
             keyAlias = "ffm27"
-            keyPassword = "ffm27keys"
+            keyPassword = System.getenv("KEYSTORE_PASSWORD")
         }
     }
 
