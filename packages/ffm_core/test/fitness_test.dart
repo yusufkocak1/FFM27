@@ -33,4 +33,32 @@ void main() {
     player.condition = 40;
     expect(world.weights.matchRating(player, player.primaryPosition), lessThan(fresh * 0.95));
   });
+  test('a tired side scores less than a fresh one in simulated matches', () {
+    final world = loadWorld();
+    final picker = LineupPicker(world.weights);
+    final home = picker.pickBest(world.squad('galatasaray'));
+    final away = picker.pickBest(world.squad('kasimpasa'));
+    double goalDifference() {
+      final random = Random(7);
+      var total = 0;
+      for (var i = 0; i < 400; i++) {
+        final result = MatchSimulation(
+          homeClubId: 'galatasaray',
+          awayClubId: 'kasimpasa',
+          homeLineup: home,
+          awayLineup: away,
+          weights: world.weights,
+          random: random,
+        )..playToEnd();
+        total += result.result().homeGoals - result.result().awayGoals;
+      }
+      return total / 400;
+    }
+
+    final fresh = goalDifference();
+    for (final player in home.players) {
+      player.condition = 35;
+    }
+    expect(goalDifference(), lessThan(fresh - 0.3));
+  });
 }

@@ -20,8 +20,8 @@ class QuickMatch {
     bool neutralVenue = false,
     KnockoutContext? knockout,
   }) {
-    final homeStrength = TeamStrength.of(homeLineup.starters, weights);
-    final awayStrength = TeamStrength.of(awayLineup.starters, weights);
+    final homeStrength = TeamStrength.of(homeLineup.starters, weights, minute: 40);
+    final awayStrength = TeamStrength.of(awayLineup.starters, weights, minute: 40);
     final homePitch = [for (final s in homeLineup.starters) (s.position, s.player)];
     final awayPitch = [for (final s in awayLineup.starters) (s.position, s.player)];
     final goals = <MatchEvent>[];

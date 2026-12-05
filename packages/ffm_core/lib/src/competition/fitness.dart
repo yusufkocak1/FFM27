@@ -1,6 +1,7 @@
 import '../match/match_event.dart';
 import '../match/match_result.dart';
 import '../model/player.dart';
+import '../model/ratings.dart';
 
 class Fitness {
   static const fullCondition = 100.0;
@@ -22,8 +23,7 @@ class Fitness {
       final end = left ?? 90;
       if (entered == null && !starters.contains(player)) continue;
       final fraction = ((end - start) / 90).clamp(0.1, 1.33);
-      var drain = 30 - 0.7 * player.attribute('physical');
-      if (player.isGoalkeeper) drain *= 0.4;
+      var drain = PositionWeights.matchDrain(player);
       if (player.ageOn(today) >= 31) drain += 3;
       player.condition = (player.condition - drain.clamp(6, 40) * fraction).clamp(0, 100);
     }

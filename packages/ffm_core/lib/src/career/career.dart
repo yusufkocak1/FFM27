@@ -601,8 +601,9 @@ class Career {
     final bench = <Player>[
       ...chosenBench,
       if (chosenBench.isEmpty) ...rest.where((p) => p.isGoalkeeper).take(1),
-      ...rest.where((p) => !chosenBench.contains(p) && (chosenBench.isEmpty ? !p.isGoalkeeper : true)).take(
-          picker.benchSize - (chosenBench.isEmpty ? 1 : chosenBench.length)),
+      ...rest
+          .where((p) => !chosenBench.contains(p) && (chosenBench.isEmpty ? !p.isGoalkeeper : true))
+          .take(picker.benchSize - (chosenBench.isEmpty ? 1 : chosenBench.length)),
     ];
     return Lineup(formation: selection.formation, starters: starters, bench: bench, tactic: selection.tactic);
   }

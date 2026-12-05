@@ -36,10 +36,17 @@ class PositionWeights {
     return value;
   }
 
-  static double conditionFactor(Player player) => 0.85 + 0.15 * (player.condition / 100).clamp(0.0, 1.0);
+  static double conditionFactor(double condition) => 0.7 + 0.3 * (condition / 100).clamp(0.0, 1.0);
 
-  double matchRating(Player player, Position position, [Flank? flank]) =>
-      rating(player, position, flank) * conditionFactor(player);
+  static double matchDrain(Player player) {
+    final drain = 30 - 0.7 * player.attribute('physical');
+    return (player.isGoalkeeper ? drain * 0.4 : drain).clamp(6, 40).toDouble();
+  }
+
+  static double conditionAt(Player player, int minute) => player.condition - matchDrain(player) * minute / 90;
+
+  double matchRating(Player player, Position position, [Flank? flank, int minute = 0]) =>
+      rating(player, position, flank) * conditionFactor(conditionAt(player, minute));
 
   double pickRating(Player player, Position position, [Flank? flank]) =>
       rating(player, position, flank) * (0.6 + 0.4 * (player.condition / 100).clamp(0.0, 1.0));

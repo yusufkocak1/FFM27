@@ -35,6 +35,8 @@ class MatchSideState {
   Tactic tactic;
   int substitutionsUsed = 0;
   late TeamStrength strength;
+  int elapsed = 0;
+  final Map<Player, int> enteredAt = {};
   late List<(Position, Player)> onPitch;
 
   List<LineupSlot> get slots => lineup.starters;
@@ -50,8 +52,13 @@ class MatchSideState {
     return null;
   }
 
+  void tire(int minute) {
+    elapsed = minute;
+    _refresh();
+  }
+
   void _refresh() {
-    strength = TeamStrength.of(slots, weights);
+    strength = TeamStrength.of(slots, weights, minute: elapsed, enteredAt: enteredAt);
     onPitch = [for (final s in slots) (s.position, s.player)];
   }
 
@@ -62,6 +69,7 @@ class MatchSideState {
     if (substitutionsUsed >= substitutionLimit) throw StateError('No substitutions left');
     slot.player = incoming;
     appeared.add(incoming);
+    enteredAt[incoming] = elapsed;
     substitutedOff.add(out);
     substitutionsUsed++;
     _refresh();
@@ -238,6 +246,10 @@ class MatchSimulation {
   }
 
   void _playMinute(int minute, int added, void Function(MatchEvent) emit) {
+    if (added == 0 && minute % 5 == 0) {
+      home.tire(minute);
+      away.tire(minute);
+    }
     final share = MatchModel.possessionShare(home.strength, away.strength);
     (_random.nextDouble() < (neutralVenue ? share / MatchModel.homeAdvantage : share) ? home : away)
         .stats

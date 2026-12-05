@@ -1,3 +1,4 @@
+import '../model/player.dart';
 import '../model/position.dart';
 import '../model/ratings.dart';
 import 'lineup.dart';
@@ -5,10 +6,12 @@ import 'lineup.dart';
 class TeamStrength {
   const TeamStrength({required this.defence, required this.midfield, required this.attack, required this.goalkeeping});
 
-  factory TeamStrength.of(Iterable<LineupSlot> slots, PositionWeights weights) {
+  factory TeamStrength.of(Iterable<LineupSlot> slots, PositionWeights weights,
+      {int minute = 0, Map<Player, int>? enteredAt}) {
     var defence = 0.0, midfield = 0.0, attack = 0.0, goalkeeping = 1.0;
     for (final slot in slots) {
-      final rating = weights.matchRating(slot.player, slot.position, slot.flank);
+      final rating = weights.matchRating(
+          slot.player, slot.position, slot.flank, (minute - (enteredAt?[slot.player] ?? 0)).clamp(0, 200));
       if (slot.position == Position.gk) {
         goalkeeping = rating;
         continue;
